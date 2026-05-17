@@ -1,0 +1,1457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>StudyQuest — Math &amp; Reading</title>
+<style>
+  :root{
+    --cream:#FBF6EC;
+    --cream-2:#F3EADA;
+    --ink:#1F2A33;
+    --ink-soft:#5A6A75;
+    --teal:#0FB5A5;
+    --teal-deep:#0A8F83;
+    --teal-shadow:#077a70;
+    --coral:#FF6B5B;
+    --coral-deep:#E04A3C;
+    --gold:#F5B73C;
+    --heart:#FF4D6D;
+    --card:#FFFFFF;
+    --line:#E8DEC9;
+    --good:#27C28F;
+    --good-deep:#1d9e74;
+    --bad:#F0506E;
+    --shadow:0 18px 40px -18px rgba(31,42,51,.35);
+    --r:26px;
+    --font: ui-rounded, "SF Pro Rounded", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    font-family:var(--font);
+    color:var(--ink);
+    background:
+      radial-gradient(900px 500px at 12% -8%, rgba(15,181,165,.16), transparent 60%),
+      radial-gradient(800px 520px at 105% 10%, rgba(255,107,91,.14), transparent 55%),
+      var(--cream);
+    min-height:100%;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  #app{max-width:560px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;padding:0 18px 32px;}
+  .hidden{display:none !important}
+
+  /* ---------- Top bar ---------- */
+  .topbar{
+    display:flex;align-items:center;gap:12px;
+    padding:18px 4px 14px;position:sticky;top:0;z-index:20;
+    background:linear-gradient(var(--cream) 72%, transparent);
+  }
+  .iconbtn{
+    width:42px;height:42px;border-radius:14px;border:none;background:var(--card);
+    color:var(--ink);font-size:20px;font-weight:800;cursor:pointer;
+    box-shadow:0 4px 0 var(--line);display:grid;place-items:center;flex:0 0 auto;
+    transition:transform .08s, box-shadow .08s;
+  }
+  .iconbtn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
+  .stat{
+    display:flex;align-items:center;gap:7px;font-weight:800;font-size:16px;
+    background:var(--card);padding:9px 14px;border-radius:14px;box-shadow:0 4px 0 var(--line);
+  }
+  .stat .ico{font-size:18px;line-height:1}
+  .stat.streak{color:#F08A2C}
+  .stat.xp{color:var(--gold)}
+  .stat.gem{color:var(--teal-deep)}
+  .hearts{display:flex;gap:4px;align-items:center;background:var(--card);padding:9px 13px;border-radius:14px;box-shadow:0 4px 0 var(--line)}
+  .heart{width:18px;height:18px;position:relative;transition:transform .3s, opacity .3s}
+  .heart svg{width:100%;height:100%;display:block}
+  .heart.lost{opacity:.22;transform:scale(.8)}
+  .spacer{flex:1}
+
+  /* ---------- Generic ---------- */
+  h1{font-size:30px;font-weight:900;letter-spacing:-.5px;line-height:1.1}
+  h2{font-size:22px;font-weight:900;letter-spacing:-.4px}
+  .sub{color:var(--ink-soft);font-weight:600;font-size:15px;line-height:1.45}
+  .center{text-align:center}
+  .fade{animation:fade .45s ease both}
+  @keyframes fade{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  .pop{animation:pop .4s cubic-bezier(.2,1.3,.4,1) both}
+  @keyframes pop{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:scale(1)}}
+
+  /* ---------- Home / brand ---------- */
+  .brand{display:flex;flex-direction:column;align-items:center;text-align:center;margin:14px 0 26px}
+  .mascot{
+    width:118px;height:118px;border-radius:34px;
+    background:linear-gradient(160deg,var(--teal),var(--teal-deep));
+    box-shadow:0 16px 30px -10px rgba(10,143,131,.6), inset 0 -8px 0 rgba(0,0,0,.12);
+    display:grid;place-items:center;position:relative;margin-bottom:18px;
+    animation:bob 3.4s ease-in-out infinite;
+  }
+  @keyframes bob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-9px) rotate(2deg)}}
+  .mascot .face{font-size:54px;filter:drop-shadow(0 3px 0 rgba(0,0,0,.15))}
+  .mascot .spark{position:absolute;font-size:22px;animation:tw 2s ease-in-out infinite}
+  .mascot .s1{top:-10px;right:-6px}
+  .mascot .s2{bottom:-8px;left:-10px;animation-delay:.6s}
+  @keyframes tw{0%,100%{opacity:.3;transform:scale(.7)}50%{opacity:1;transform:scale(1.1)}}
+  .logo{font-size:38px;font-weight:900;letter-spacing:-1px}
+  .logo .a{color:var(--teal-deep)}
+  .logo .b{color:var(--coral)}
+
+  /* ---------- Choice cards (subject / grade) ---------- */
+  .grid{display:grid;gap:14px}
+  .pickcard{
+    border:none;cursor:pointer;text-align:left;width:100%;
+    background:var(--card);border-radius:var(--r);padding:22px;
+    box-shadow:var(--shadow);position:relative;overflow:hidden;
+    border:2px solid transparent;transition:transform .12s, border-color .12s;
+  }
+  .pickcard:active{transform:scale(.98)}
+  .pickcard:hover{border-color:rgba(15,181,165,.4)}
+  .pickcard .emoji{font-size:42px;margin-bottom:10px;display:block}
+  .pickcard .t{font-size:21px;font-weight:900}
+  .pickcard .d{color:var(--ink-soft);font-weight:600;font-size:14px;margin-top:4px}
+  .pickcard.math{background:linear-gradient(135deg,#0FB5A5,#0A8F83);color:#fff}
+  .pickcard.math .d{color:rgba(255,255,255,.85)}
+  .pickcard.read{background:linear-gradient(135deg,#FF8A5B,#FF6B5B);color:#fff}
+  .pickcard.read .d{color:rgba(255,255,255,.85)}
+  .pickcard .blob{position:absolute;right:-30px;bottom:-30px;width:130px;height:130px;border-radius:50%;background:rgba(255,255,255,.14)}
+
+  .gradegrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .gradebtn{
+    border:none;cursor:pointer;background:var(--card);border-radius:18px;
+    padding:16px 8px;box-shadow:0 5px 0 var(--line);text-align:center;
+    transition:transform .1s, box-shadow .1s;border:2px solid transparent;
+  }
+  .gradebtn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--line)}
+  .gradebtn .n{font-size:24px;font-weight:900;color:var(--teal-deep)}
+  .gradebtn.read .n{color:var(--coral-deep)}
+  .gradebtn .l{font-size:11px;font-weight:700;color:var(--ink-soft);margin-top:3px;line-height:1.2}
+  .gradebtn .best{font-size:10px;font-weight:800;color:var(--gold);margin-top:6px;min-height:12px}
+
+  /* ---------- Lesson ---------- */
+  .progwrap{display:flex;align-items:center;gap:12px;margin:6px 4px 10px}
+  .progbar{flex:1;height:16px;background:var(--cream-2);border-radius:99px;overflow:hidden;box-shadow:inset 0 2px 4px rgba(0,0,0,.08)}
+  .progfill{height:100%;width:0;background:linear-gradient(90deg,var(--good),var(--teal));border-radius:99px;transition:width .5s cubic-bezier(.3,1,.4,1)}
+  .combo{font-weight:900;font-size:14px;color:var(--coral);min-width:46px;text-align:right;transition:transform .2s}
+  .combo.bump{transform:scale(1.35)}
+
+  .qcard{
+    background:var(--card);border-radius:var(--r);padding:26px 22px;box-shadow:var(--shadow);
+    margin-bottom:18px;
+  }
+  .qtag{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;
+    color:var(--teal-deep);background:rgba(15,181,165,.12);padding:6px 12px;border-radius:99px;margin-bottom:14px}
+  .qtag.read{color:var(--coral-deep);background:rgba(255,107,91,.13)}
+  .passage{
+    background:var(--cream);border-left:5px solid var(--coral);border-radius:14px;
+    padding:16px 18px;font-size:16px;line-height:1.7;color:#374650;font-weight:500;margin-bottom:18px;
+  }
+  .qtext{font-size:23px;font-weight:800;line-height:1.4;letter-spacing:-.3px}
+  .qtext .blank{color:var(--coral);border-bottom:3px solid var(--coral);padding:0 6px}
+  .mono{font-variant-numeric:tabular-nums}
+
+  .answers{display:grid;gap:12px;margin-top:6px}
+  .ans{
+    border:2px solid var(--line);background:var(--card);border-radius:18px;
+    padding:17px 18px;font-size:18px;font-weight:800;cursor:pointer;text-align:left;
+    color:var(--ink);box-shadow:0 4px 0 var(--line);transition:transform .08s, box-shadow .08s, border-color .12s, background .12s;
+    display:flex;align-items:center;gap:12px;
+  }
+  .ans:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
+  .ans .key{
+    width:26px;height:26px;border-radius:8px;background:var(--cream-2);color:var(--ink-soft);
+    font-size:13px;font-weight:900;display:grid;place-items:center;flex:0 0 auto;
+  }
+  .ans.correct{border-color:var(--good);background:rgba(39,194,143,.14);color:var(--good-deep)}
+  .ans.correct .key{background:var(--good);color:#fff}
+  .ans.wrong{border-color:var(--bad);background:rgba(240,80,110,.13);color:var(--bad)}
+  .ans.wrong .key{background:var(--bad);color:#fff}
+  .ans.locked{pointer-events:none;opacity:.55}
+  .ans.dim{opacity:.45}
+
+  /* ---------- Feedback footer ---------- */
+  .feedback{
+    position:fixed;left:0;right:0;bottom:0;z-index:30;
+    transform:translateY(115%);transition:transform .32s cubic-bezier(.2,1.1,.3,1);
+  }
+  .feedback.show{transform:translateY(0)}
+  .feedback .inner{max-width:560px;margin:0 auto;padding:20px 22px calc(22px + env(safe-area-inset-bottom));border-radius:26px 26px 0 0}
+  .feedback.ok .inner{background:linear-gradient(180deg,#D9F7EC,#C7F0E0)}
+  .feedback.no .inner{background:linear-gradient(180deg,#FDDDE3,#FAC9D2)}
+  .fb-title{font-size:20px;font-weight:900;display:flex;align-items:center;gap:10px}
+  .feedback.ok .fb-title{color:var(--good-deep)}
+  .feedback.no .fb-title{color:var(--coral-deep)}
+  .fb-sol{margin-top:7px;font-size:15px;font-weight:600;color:#3c4a52;line-height:1.5}
+  .fb-sol b{font-weight:900}
+
+  .btn{
+    border:none;cursor:pointer;width:100%;padding:17px;border-radius:18px;font-size:18px;font-weight:900;
+    color:#fff;background:var(--teal);box-shadow:0 5px 0 var(--teal-shadow);
+    transition:transform .08s, box-shadow .08s;letter-spacing:.3px;font-family:var(--font);
+  }
+  .btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--teal-shadow)}
+  .btn.coral{background:var(--coral);box-shadow:0 5px 0 var(--coral-deep)}
+  .btn.coral:active{box-shadow:0 1px 0 var(--coral-deep)}
+  .btn.ghost{background:var(--card);color:var(--ink);box-shadow:0 5px 0 var(--line)}
+  .btn.ghost:active{box-shadow:0 1px 0 var(--line)}
+  .btn.green{background:var(--good);box-shadow:0 5px 0 var(--good-deep)}
+  .btn.green:active{box-shadow:0 1px 0 var(--good-deep)}
+  .feedback .btn{margin-top:16px}
+
+  /* ---------- Summary ---------- */
+  .summary{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding-top:30px}
+  .bigemoji{font-size:78px;animation:pop .5s cubic-bezier(.2,1.4,.4,1) both}
+  .statrow{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;width:100%;margin:22px 0}
+  .scard{background:var(--card);border-radius:18px;padding:16px 8px;box-shadow:var(--shadow)}
+  .scard .v{font-size:26px;font-weight:900}
+  .scard .k{font-size:12px;font-weight:700;color:var(--ink-soft);margin-top:3px}
+  .scard.a .v{color:var(--gold)}
+  .scard.b .v{color:var(--good-deep)}
+  .scard.c .v{color:var(--coral)}
+  .actions{display:flex;flex-direction:column;gap:12px;width:100%;margin-top:8px}
+
+  /* ---------- Confetti ---------- */
+  .confetti{position:fixed;inset:0;pointer-events:none;z-index:40;overflow:hidden}
+  .cf{position:absolute;width:11px;height:11px;border-radius:2px;will-change:transform,opacity}
+  @keyframes drop{to{transform:translateY(108vh) rotate(720deg);opacity:0}}
+
+  .toast{
+    position:fixed;left:50%;top:80px;transform:translateX(-50%) translateY(-20px);
+    background:var(--ink);color:#fff;padding:12px 20px;border-radius:14px;font-weight:800;
+    z-index:50;opacity:0;transition:.3s;pointer-events:none;font-size:14px;box-shadow:var(--shadow)
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  .footnote{text-align:center;color:var(--ink-soft);font-size:12px;font-weight:600;margin-top:auto;padding-top:26px}
+  .levelup{font-size:13px;font-weight:900;color:var(--coral);text-align:center;margin-top:4px;min-height:16px}
+
+  /* ---------- Exam mode ---------- */
+  .modecard{
+    border:none;cursor:pointer;text-align:left;width:100%;background:var(--card);
+    border-radius:var(--r);padding:22px;box-shadow:var(--shadow);display:flex;gap:16px;align-items:center;
+    border:2px solid transparent;transition:transform .12s,border-color .12s;
+  }
+  .modecard:active{transform:scale(.98)}
+  .modecard .mi{font-size:38px;flex:0 0 auto}
+  .modecard .mt{font-size:20px;font-weight:900}
+  .modecard .md{color:var(--ink-soft);font-weight:600;font-size:13px;margin-top:3px;line-height:1.4}
+  .modecard .mb{font-size:11px;font-weight:800;color:var(--gold);margin-top:6px}
+  .modecard.exam{background:linear-gradient(135deg,#26354A,#1F2A33);color:#fff}
+  .modecard.exam .md{color:rgba(255,255,255,.78)}
+  .pillrow{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+  .pill{
+    border:2px solid var(--line);background:var(--card);border-radius:99px;padding:11px 18px;
+    font-weight:800;font-size:15px;cursor:pointer;box-shadow:0 3px 0 var(--line);transition:transform .08s;
+  }
+  .pill:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
+  .pill.on{background:var(--teal);color:#fff;border-color:var(--teal-deep);box-shadow:0 3px 0 var(--teal-shadow)}
+  .setlabel{font-size:13px;font-weight:800;color:var(--ink-soft);letter-spacing:.4px;text-transform:uppercase;margin:18px 0 2px}
+
+  .exbar{display:flex;align-items:center;gap:10px;margin:4px 4px 12px}
+  .qcount{font-weight:900;font-size:15px}
+  .timer{
+    margin-left:auto;font-weight:900;font-size:16px;font-variant-numeric:tabular-nums;
+    background:var(--card);padding:8px 14px;border-radius:12px;box-shadow:0 4px 0 var(--line);color:var(--teal-deep)
+  }
+  .timer.warn{color:#fff;background:var(--coral);box-shadow:0 4px 0 var(--coral-deep);animation:pulse 1s infinite}
+  @keyframes pulse{50%{opacity:.65}}
+  .flagbtn{
+    border:2px solid var(--line);background:var(--card);border-radius:12px;padding:8px 13px;
+    font-weight:800;font-size:13px;cursor:pointer;box-shadow:0 4px 0 var(--line);color:var(--ink-soft)
+  }
+  .flagbtn.on{background:#FFE9B0;border-color:var(--gold);color:#8a6a12}
+  .exnav{display:flex;gap:10px;margin-top:16px}
+  .exnav .btn{margin-top:0}
+  .gridtoggle{text-align:center;margin-top:14px}
+  .gridtoggle button{background:none;border:none;color:var(--ink-soft);font-weight:800;font-size:13px;cursor:pointer;font-family:var(--font)}
+  .navgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-top:12px;background:var(--card);padding:14px;border-radius:18px;box-shadow:var(--shadow)}
+  .ncell{
+    aspect-ratio:1;border:2px solid var(--line);background:var(--cream);border-radius:10px;
+    font-weight:900;font-size:14px;cursor:pointer;position:relative;color:var(--ink-soft);
+  }
+  .ncell.ans{background:var(--teal);color:#fff;border-color:var(--teal-deep)}
+  .ncell.cur{outline:3px solid var(--ink);outline-offset:1px}
+  .ncell.flag::after{content:"";position:absolute;top:3px;right:3px;width:7px;height:7px;border-radius:50%;background:var(--gold)}
+
+  .perfbadge{
+    display:inline-block;padding:12px 26px;border-radius:99px;font-weight:900;font-size:19px;color:#fff;
+    box-shadow:var(--shadow);margin:6px 0 4px;
+  }
+  .pb-masters{background:linear-gradient(135deg,#F5B73C,#E0951C)}
+  .pb-meets{background:linear-gradient(135deg,#27C28F,#1d9e74)}
+  .pb-appr{background:linear-gradient(135deg,#F5A623,#E07B1C)}
+  .pb-dnm{background:linear-gradient(135deg,#FF6B5B,#E04A3C)}
+  .reviewq{background:var(--card);border-radius:18px;padding:18px;box-shadow:var(--shadow);margin-bottom:14px;text-align:left}
+  .reviewq .rh{font-size:12px;font-weight:800;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;display:flex;justify-content:space-between}
+  .reviewq .rq{font-weight:800;font-size:17px;line-height:1.4;margin-bottom:10px}
+  .reviewq .ropt{border-radius:12px;padding:10px 13px;font-weight:700;font-size:15px;margin:6px 0;border:2px solid var(--line);display:flex;gap:8px;align-items:center}
+  .reviewq .ropt.good{background:rgba(39,194,143,.14);border-color:var(--good);color:var(--good-deep)}
+  .reviewq .ropt.picked{background:rgba(240,80,110,.13);border-color:var(--bad);color:var(--bad)}
+  .reviewq .rsol{margin-top:10px;font-size:13px;color:var(--ink-soft);font-weight:600;background:var(--cream);padding:10px 13px;border-radius:10px;line-height:1.5}
+  .disc{font-size:11px;color:var(--ink-soft);font-weight:600;text-align:center;line-height:1.5;margin:14px 0}
+
+  /* ---------- Study mode ---------- */
+  .modecard.study{background:linear-gradient(135deg,#3E6FB0,#2F5488);color:#fff}
+  .modecard.study .md{color:rgba(255,255,255,.80)}
+  .studybar{display:flex;align-items:center;gap:10px;margin:4px 4px 14px;flex-wrap:wrap}
+  .studystat{background:var(--card);padding:9px 14px;border-radius:12px;box-shadow:0 4px 0 var(--line);font-weight:800;font-size:14px;color:#3E6FB0}
+  .difchips{display:flex;gap:8px;margin-left:auto}
+  .dchip{border:2px solid var(--line);background:var(--card);border-radius:10px;padding:8px 12px;font-weight:800;font-size:13px;cursor:pointer;box-shadow:0 3px 0 var(--line);color:var(--ink-soft);font-family:var(--font)}
+  .dchip:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
+  .qtag.study{color:#3E6FB0;background:rgba(62,111,176,.13)}
+  .ans.study-sel{border-color:#3E6FB0;background:rgba(62,111,176,.12);color:#2F5488}
+  .ans.study-sel .key{background:#3E6FB0;color:#fff}
+  .solbox{
+    background:var(--cream);border-left:5px solid #3E6FB0;border-radius:14px;padding:16px 18px;
+    font-size:15px;line-height:1.6;color:#374650;font-weight:600;margin-top:16px;
+  }
+  .solbox .sh{font-size:12px;font-weight:900;letter-spacing:.6px;text-transform:uppercase;color:#3E6FB0;margin-bottom:6px}
+  .solbox b{font-weight:900;color:#1F2A33}
+  .selfrow{display:flex;gap:12px;margin-top:16px}
+  .selfrow .btn{margin-top:0}
+  .btn.blue{background:#3E6FB0;box-shadow:0 5px 0 #284a76}
+  .btn.blue:active{box-shadow:0 1px 0 #284a76}
+  .reveal-btn{margin-top:16px}
+  .study-recap{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding-top:34px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="feedback" id="feedback">
+  <div class="inner">
+    <div class="fb-title" id="fbTitle"></div>
+    <div class="fb-sol" id="fbSol"></div>
+    <button class="btn" id="fbBtn">Continue</button>
+  </div>
+</div>
+<div class="confetti" id="confetti"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+
+/* ============================================================
+   StudyQuest — endless, grade-scaled Math & Reading practice
+   ============================================================ */
+
+/* ---------- Safe persistence (works in-memory if storage blocked) ---------- */
+const Store = (() => {
+  let mem = {};
+  let ok = false;
+  try { localStorage.setItem("__t","1"); localStorage.removeItem("__t"); ok = true; } catch(e){ ok = false; }
+  return {
+    get(k,d){
+      try{
+        if(ok){ const v = localStorage.getItem(k); return v==null?d:JSON.parse(v); }
+      }catch(e){}
+      return (k in mem)?mem[k]:d;
+    },
+    set(k,v){
+      try{ if(ok){ localStorage.setItem(k,JSON.stringify(v)); return; } }catch(e){}
+      mem[k]=v;
+    }
+  };
+})();
+
+/* ---------- Global profile ---------- */
+const DEF = { xp:0, gems:0, streak:0, lastDay:null, sound:true, best:{}, bestExam:{}, studied:{} };
+let P = Object.assign({}, DEF, Store.get("sq_profile", {}));
+P.best = P.best || {};
+P.bestExam = P.bestExam || {};
+P.studied = P.studied || {};
+function saveP(){ Store.set("sq_profile", P); }
+
+(function dailyStreak(){
+  const today = new Date().toISOString().slice(0,10);
+  if(P.lastDay !== today){
+    const y = new Date(Date.now()-864e5).toISOString().slice(0,10);
+    if(P.lastDay === y) P.streak = (P.streak||0)+1;
+    else if(P.lastDay !== today) P.streak = P.lastDay? 1 : 1;
+    P.lastDay = today;
+    saveP();
+  }
+})();
+
+/* ---------- Audio ---------- */
+let AC=null;
+function tone(freq,dur,type="sine",vol=.2,when=0){
+  if(!P.sound) return;
+  try{
+    AC = AC || new (window.AudioContext||window.webkitAudioContext)();
+    const t = AC.currentTime + when;
+    const o = AC.createOscillator(), g = AC.createGain();
+    o.type=type; o.frequency.value=freq;
+    g.gain.setValueAtTime(0,t);
+    g.gain.linearRampToValueAtTime(vol,t+.02);
+    g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+    o.connect(g); g.connect(AC.destination);
+    o.start(t); o.stop(t+dur+.02);
+  }catch(e){}
+}
+const sGood = ()=>{ tone(660,.12,"sine",.22); tone(880,.16,"sine",.22,.09); tone(1175,.22,"triangle",.18,.18); };
+const sBad  = ()=>{ tone(200,.22,"sawtooth",.16); tone(150,.3,"sawtooth",.14,.07); };
+const sLvl  = ()=>{ [523,659,784,1047].forEach((f,i)=>tone(f,.18,"triangle",.2,i*.08)); };
+const sTap  = ()=> tone(420,.05,"sine",.1);
+const sWin  = ()=>{ [523,659,784,1047,1319].forEach((f,i)=>tone(f,.22,"triangle",.2,i*.1)); };
+
+/* ---------- Helpers ---------- */
+const R = (a,b)=> Math.floor(Math.random()*(b-a+1))+a;
+const pick = a => a[Math.floor(Math.random()*a.length)];
+const shuffle = a => { a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=R(0,i); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+const gcd = (a,b)=>{ a=Math.abs(a); b=Math.abs(b); while(b){ [a,b]=[b,a%b]; } return a||1; };
+function frac(n,d){ if(d<0){n=-n;d=-d;} const g=gcd(n,d); n/=g; d/=g; if(d===1) return ""+n; return n+"/"+d; }
+const $ = id => document.getElementById(id);
+function el(tag,cls,html){ const e=document.createElement(tag); if(cls)e.className=cls; if(html!=null)e.innerHTML=html; return e; }
+
+/* Build 4 multiple-choice options from a correct value + distractor generators.
+   correct/distractors are strings or numbers. Ensures uniqueness & exactly 4. */
+function choices(correct, gens){
+  const cs = String(correct);
+  const set = new Set([cs]);
+  const out = [cs];
+  let guard=0;
+  while(out.length<4 && guard<200){
+    guard++;
+    let v;
+    if(gens.length){ const g=gens[(guard-1)%gens.length]; v = (typeof g==="function")? g() : g; }
+    else v = Number(correct)+R(-9,9);
+    v = String(v);
+    if(!set.has(v) && v!=="" && v!=="NaN" && v!=="undefined"){ set.add(v); out.push(v); }
+  }
+  while(out.length<4){ let v=String(Number(correct)+out.length*3+R(1,4)); if(!set.has(v)){set.add(v);out.push(v);} else out.push(v+" "); }
+  return { correct:cs, list:shuffle(out) };
+}
+
+/* difficulty helpers driven by step (questions answered this run) */
+const dgrow = (step, base, per, cap)=> Math.min(cap, base + Math.floor(step*per));
+const dprob = step => Math.min(1, step/22); // 0 -> 1 topic-unlock factor
+
+/* ============================================================
+   MATH GENERATORS  —  m[grade] = fn(step) -> {tag,q,ans,opts,sol}
+   Difficulty rises with `step`. Answers computed, never hardcoded.
+   ============================================================ */
+
+function nearby(n, spread){ const out=[]; for(let i=0;i<8;i++) out.push(()=> n + (R(0,1)?1:-1)*R(1,spread)); return out; }
+function mkNum(tag,q,ans,sol,spread){
+  const c = choices(ans, nearby(ans, spread||Math.max(2,Math.round(Math.abs(ans)*.25)+2)));
+  return {tag,q,ans:String(ans),opts:c.list,sol};
+}
+
+const M = {};
+
+/* ---- Grade 1 ---- */
+M[1] = step => {
+  const lvl = dgrow(step,0,.5,6);
+  const max = 10 + lvl*3;            // 10 .. 28
+  const r = Math.random();
+  if(r<.34){ const a=R(1,max), b=R(1,Math.max(2,max-a)); return mkNum("Addition",`${a} + ${b} = ?`, a+b, `${a} + ${b} = <b>${a+b}</b>`,3); }
+  if(r<.62){ const a=R(2,max), b=R(1,a); return mkNum("Subtraction",`${a} − ${b} = ?`, a-b, `${a} − ${b} = <b>${a-b}</b>`,3); }
+  if(r<.80){ const a=R(0,max), b=R(0,max); const s=a>b?">":a<b?"<":"="; return {tag:"Compare",q:`Which sign makes it true?<br><span class="mono">${a} ▢ ${b}</span>`,ans:s,opts:shuffle([">","<","="]).concat(["≠"]).slice(0,4),sol:`${a} <b>${s}</b> ${b}`}; }
+  const total=R(5,max), part=R(1,total-1); return mkNum("Missing number",`${part} + ? = ${total}`, total-part, `${part} + <b>${total-part}</b> = ${total}`,3);
+};
+
+/* ---- Grade 2 ---- */
+M[2] = step => {
+  const lvl=dgrow(step,0,.5,8), max=20+lvl*8;
+  const r=Math.random();
+  if(r<.3){ let a=R(10,max),b=R(10,max); return mkNum("Add to 100+",`${a} + ${b} = ?`,a+b,`${a} + ${b} = <b>${a+b}</b>`,6); }
+  if(r<.55){ let a=R(20,max),b=R(5,a); return mkNum("Subtract",`${a} − ${b} = ?`,a-b,`${a} − ${b} = <b>${a-b}</b>`,6); }
+  if(r<.72){ const a=pick([2,5,10]), b=R(2,9); return mkNum("Multiply",`${a} × ${b} = ?`,a*b,`${a} × ${b} = <b>${a*b}</b>`,4); }
+  if(r<.86){ const q=R(2,9),d=pick([10,25,5]); const c=q*d; return mkNum("Money",`You have ${q} coins worth ${d}¢ each. How many cents total?`,c,`${q} × ${d}¢ = <b>${c}¢</b>`,d); }
+  const start=pick([2,5,10]), n=R(3,9); const seq=[]; for(let i=1;i<=4;i++)seq.push(start*i+ (start* (n-4>0?0:0))); 
+  const s0=start*R(1,4); const arr=[s0,s0+start,s0+2*start]; return mkNum("Skip counting",`Find the next number:<br><span class="mono">${arr.join(", ")}, ?</span>`, s0+3*start, `Count by ${start}s → <b>${s0+3*start}</b>`, start);
+};
+
+/* ---- Grade 3 ---- */
+M[3] = step => {
+  const lvl=dgrow(step,0,.4,8);
+  const r=Math.random();
+  if(r<.28){ const a=R(2,9+Math.min(3,lvl)), b=R(2,9+Math.min(3,lvl)); return mkNum("Multiplication",`${a} × ${b} = ?`,a*b,`${a} × ${b} = <b>${a*b}</b>`,5); }
+  if(r<.5){ const b=R(2,9), q=R(2,9), a=b*q; return mkNum("Division",`${a} ÷ ${b} = ?`,q,`${a} ÷ ${b} = <b>${q}</b>`,3); }
+  if(r<.66){ const a=R(100,400+lvl*60), b=R(50,300+lvl*40); return mkNum("Add within 1000",`${a} + ${b} = ?`,a+b,`<b>${a+b}</b>`,40); }
+  if(r<.8){ const w=R(3,9+lvl), h=R(3,9+lvl); return mkNum("Area",`A rectangle is ${w} by ${h}. What is its area?`,w*h,`Area = ${w} × ${h} = <b>${w*h}</b> sq units`,6); }
+  const d=pick([2,3,4,5,6,8,10]), n=R(1,d-1), m=R(2,4); 
+  return {tag:"Equivalent fractions",q:`Which fraction equals <span class="mono">${n}/${d}</span>?`,ans:`${n*m}/${d*m}`,
+    opts:shuffle([`${n*m}/${d*m}`,`${n+1}/${d}`,`${n}/${d+m}`,`${n*m}/${d}`]),sol:`Multiply top &amp; bottom by ${m}: <b>${n*m}/${d*m}</b>`};
+};
+
+/* ---- Grade 4 ---- */
+M[4] = step => {
+  const lvl=dgrow(step,0,.45,9);
+  const r=Math.random();
+  if(r<.25){ const a=R(12,30+lvl*8), b=R(3,9+Math.min(6,lvl)); return mkNum("Multi-digit ×",`${a} × ${b} = ?`,a*b,`${a} × ${b} = <b>${a*b}</b>`,Math.round(a*b*.12)+4); }
+  if(r<.45){ const b=R(3,9), q=R(11,20+lvl*6), rem=R(0,b-1), a=b*q+rem; return {tag:"Long division",q:`${a} ÷ ${b} = ? (give quotient, ignore remainder)`,ans:String(q),opts:choices(q,nearby(q,4)).list,sol:`${a} ÷ ${b} = <b>${q}</b> r${rem}`}; }
+  if(r<.6){ const n=R(2,30+lvl*4); const isP=(x)=>{ if(x<2)return false; for(let i=2;i*i<=x;i++) if(x%i===0)return false; return true;}; const ans=isP(n)?"Prime":"Composite"; return {tag:"Prime or composite",q:`Is ${n} prime or composite?`,ans,opts:["Prime","Composite","Neither","Both"],sol:`${n} is <b>${ans.toLowerCase()}</b>`}; }
+  if(r<.78){ const d=pick([2,3,4,5,6,8]); let a=R(1,d-1), b=R(1,d-1); while(a===b){b=R(1,d-1);} const big=Math.max(a,b); const sign=a>b?">":"<"; return {tag:"Compare fractions",q:`Which sign is correct?<br><span class="mono">${a}/${d} ▢ ${b}/${d}</span>`,ans:sign,opts:shuffle([">","<","=","≈"]),sol:`Same bottom → bigger top wins: <b>${a}/${d} ${sign} ${b}/${d}</b>`}; }
+  const num=R(10,90+lvl*40), to=pick([10,100]); const rd=Math.round(num/to)*to; return mkNum("Rounding",`Round ${num} to the nearest ${to}.`,rd,`<b>${rd}</b>`,to);
+};
+
+/* ---- Grade 5 ---- */
+M[5] = step => {
+  const lvl=dgrow(step,0,.5,10);
+  const r=Math.random();
+  if(r<.22){ const a=(R(5,90)/10), b=(R(5,90)/10); const s=Math.round((a+b)*10)/10; return {tag:"Decimals",q:`${a} + ${b} = ?`,ans:String(s),opts:choices(s,[()=>Math.round((a+b+.1)*10)/10,()=>Math.round((a+b-.1)*10)/10,()=>Math.round((a*b)*10)/10,()=>Math.round((a-b)*10)/10]).list,sol:`<b>${s}</b>`}; }
+  if(r<.42){ const d1=pick([2,3,4,5]), d2=pick([2,3,4,6]); const n1=R(1,d1-1),n2=R(1,d2-1); const dd=d1*d2, nn=n1*d2+n2*d1; return {tag:"Add fractions",q:`<span class="mono">${n1}/${d1} + ${n2}/${d2}</span> = ?`,ans:frac(nn,dd),opts:shuffle([frac(nn,dd),frac(n1+n2,d1+d2),frac(nn+1,dd),frac(n1*n2,dd)]),sol:`Common bottom ${dd}: <b>${frac(nn,dd)}</b>`}; }
+  if(r<.6){ const n1=R(1,5),d1=pick([2,3,4,5,6]),n2=R(1,5),d2=pick([2,3,4,5]); return {tag:"Multiply fractions",q:`<span class="mono">${n1}/${d1} × ${n2}/${d2}</span> = ?`,ans:frac(n1*n2,d1*d2),opts:shuffle([frac(n1*n2,d1*d2),frac(n1+n2,d1+d2),frac(n1*n2,d1+d2),frac(n1*d2,d1*n2)]),sol:`Multiply across: <b>${frac(n1*n2,d1*d2)}</b>`}; }
+  if(r<.8){ const a=R(2,9),b=R(2,9),c=R(2,9); const v=a+b*c; return mkNum("Order of operations",`${a} + ${b} × ${c} = ?`,v,`Multiply first: ${b}×${c}=${b*c}, then +${a} = <b>${v}</b>`,6); }
+  const l=R(2,8+lvl),w=R(2,8),h=R(2,7); return mkNum("Volume",`Box: ${l} × ${w} × ${h}. Volume?`,l*w*h,`${l}×${w}×${h} = <b>${l*w*h}</b> cu units`,Math.round(l*w*h*.15)+3);
+};
+
+/* ---- Grade 6 ---- */
+M[6] = step => {
+  const lvl=dgrow(step,0,.5,10);
+  const r=Math.random();
+  if(r<.2){ const p=pick([10,20,25,50,5,40,75]), n=pick([20,40,60,80,200,120,160]); const v=p*n/100; return mkNum("Percent",`What is ${p}% of ${n}?`,v,`${p}% × ${n} = <b>${v}</b>`,Math.max(3,Math.round(v*.2))); }
+  if(r<.4){ let a=R(-12-lvl,12+lvl), b=R(-12-lvl,12+lvl); const op=pick(["+","−","×"]); let v= op==="+"?a+b: op==="−"?a-b: a*b; return mkNum("Integers",`${a} ${op} (${b}) = ?`,v,`<b>${v}</b>`,Math.max(3,Math.round(Math.abs(v)*.2)+2)); }
+  if(r<.58){ const x=R(2,9), a=R(2,9), b=R(1,20); const v=a*x+b; return {tag:"Evaluate expression",q:`If x = ${x}, find ${a}x + ${b}`,ans:String(v),opts:choices(v,nearby(v,5)).list,sol:`${a}(${x})+${b} = <b>${v}</b>`}; }
+  if(r<.76){ const x=R(2,15), b=R(1,20), c=x+b; return {tag:"One-step equation",q:`Solve: x + ${b} = ${c}`,ans:String(x),opts:choices(x,nearby(x,4)).list,sol:`x = ${c} − ${b} = <b>${x}</b>`}; }
+  const a=pick([4,6,8,9,12]), b=pick([6,8,10,12,15]); const g=gcd(a,b); return mkNum("GCF",`Greatest common factor of ${a} and ${b}?`,g,`GCF(${a}, ${b}) = <b>${g}</b>`,3);
+};
+
+/* ---- Grade 7 ---- */
+M[7] = step => {
+  const lvl=dgrow(step,0,.5,12);
+  const r=Math.random();
+  if(r<.22){ const a=R(2,9),b=R(2,9),k=R(2,6); const c=a*k,d=b*k; return {tag:"Proportions",q:`Solve for x: <span class="mono">${a}/${b} = x/${d}</span>`,ans:String(c),opts:choices(c,nearby(c,5)).list,sol:`x = ${a}·${d}/${b} = <b>${c}</b>`}; }
+  if(r<.42){ const x=R(2,12), a=R(2,7), b=R(1,15), c=a*x+b; return {tag:"Two-step equation",q:`Solve: ${a}x + ${b} = ${c}`,ans:String(x),opts:choices(x,nearby(x,4)).list,sol:`${a}x = ${c}−${b} = ${c-b}; x = <b>${x}</b>`}; }
+  if(r<.6){ const base=pick([40,60,80,120,200,50,150]), p=pick([10,15,20,25,5,30]); const inc=base+base*p/100; return mkNum("Percent increase",`${base} increased by ${p}%. New value?`,inc,`${base} + ${p}% = <b>${inc}</b>`,Math.round(inc*.15)+3); }
+  if(r<.78){ const a=R(2,6),b=R(1,9),c=R(2,5); const t1=a*c, t2=b*c; return {tag:"Distribute",q:`Expand: ${c}(${a}x + ${b})`,ans:`${t1}x + ${t2}`,opts:shuffle([`${t1}x + ${t2}`,`${a+c}x + ${b}`,`${t1}x + ${b}`,`${a*c}x + ${b*c+1}`]),sol:`Distribute ${c}: <b>${t1}x + ${t2}</b>`}; }
+  const tot=pick([6,8,10,12,20]), fav=R(1,tot-1); return {tag:"Probability",q:`A bag has ${tot} marbles, ${fav} are red. P(red) as a fraction?`,ans:frac(fav,tot),opts:shuffle([frac(fav,tot),frac(tot-fav,tot),frac(fav,tot+1),frac(fav+1,tot)]),sol:`${fav} of ${tot} → <b>${frac(fav,tot)}</b>`};
+};
+
+/* ---- Grade 8 ---- */
+M[8] = step => {
+  const lvl=dgrow(step,0,.5,12);
+  const r=Math.random();
+  if(r<.22){ const x=R(2,12), a=R(3,7); let c=R(2,8); while(c===a) c=R(2,8); const b=R(2,12); const D=(a-c)*x+b; const Dt=D<0?`− ${-D}`:`+ ${D}`; return {tag:"Multi-step equation",q:`Solve: ${a}x + ${b} = ${c}x ${Dt}`,ans:String(x),opts:choices(x,nearby(x,4)).list,sol:`(${a}−${c})x = ${D}−${b}; x = <b>${x}</b>`}; }
+  if(r<.4){ const b=pick([2,3,4,5]), e1=R(1,4), e2=R(1,4); return {tag:"Laws of exponents",q:`Simplify: ${b}<sup>${e1}</sup> × ${b}<sup>${e2}</sup> (as ${b}<sup>n</sup>, give n)`,ans:String(e1+e2),opts:choices(e1+e2,[()=>e1*e2,()=>e1+e2+1,()=>Math.abs(e1-e2),()=>e1+e2-1]).list,sol:`Add exponents: ${e1}+${e2} = <b>${e1+e2}</b>`}; }
+  if(r<.56){ const trip=pick([[3,4,5],[6,8,10],[5,12,13],[8,15,17],[9,12,15]]); const [a,b,c]=trip; return {tag:"Pythagorean theorem",q:`Right triangle legs ${a} and ${b}. Hypotenuse?`,ans:String(c),opts:choices(c,nearby(c,3)).list,sol:`√(${a}²+${b}²) = √${a*a+b*b} = <b>${c}</b>`}; }
+  if(r<.74){ const x1=R(-4,4),y1=R(-4,4); let x2=R(-4,5),y2=R(-4,5); while(x2===x1)x2=R(-4,5); const m=(y2-y1)/(x2-x1); return {tag:"Slope",q:`Slope through (${x1}, ${y1}) and (${x2}, ${y2})?`,ans:frac(y2-y1,x2-x1),opts:shuffle([frac(y2-y1,x2-x1),frac(x2-x1,y2-y1),frac(y2-y1,x1-x2),frac(y1-y2,x1-x2)]),sol:`(${y2}−${y1})/(${x2}−${x1}) = <b>${frac(y2-y1,x2-x1)}</b>`}; }
+  const coef=R(1,9), exp=R(2,6); const v=coef*Math.pow(10,exp); return {tag:"Scientific notation",q:`Write ${v.toLocaleString()} in scientific notation.`,ans:`${coef}×10^${exp}`,opts:shuffle([`${coef}×10^${exp}`,`${coef}×10^${exp+1}`,`${coef}×10^${exp-1}`,`${coef*10}×10^${exp-1}`]),sol:`<b>${coef} × 10<sup>${exp}</sup></b>`};
+};
+
+/* ---- Grade 9 · Algebra I ---- */
+M[9] = step => {
+  const r=Math.random();
+  if(r<.22){ const a=R(1,6),b=R(1,6),c=R(1,6),d=R(1,6); // (ax+b)(cx+d)
+    const A=a*c, B=a*d+b*c, C=b*d; return {tag:"Multiply binomials",q:`Expand (${a}x + ${b})(${c}x + ${d})`,ans:`${A}x² + ${B}x + ${C}`,opts:shuffle([`${A}x² + ${B}x + ${C}`,`${A}x² + ${B+1}x + ${C}`,`${A}x² + ${a*d-b*c}x + ${C}`,`${A}x² + ${B}x + ${C+a}`]),sol:`FOIL → <b>${A}x² + ${B}x + ${C}</b>`}; }
+  if(r<.42){ const p=R(1,7),q=R(1,7); const b=p+q,c=p*q; return {tag:"Factor trinomial",q:`Factor: x² + ${b}x + ${c}`,ans:`(x+${p})(x+${q})`,opts:shuffle([`(x+${p})(x+${q})`,`(x+${b})(x+${c})`,`(x+${p+1})(x+${q})`,`(x−${p})(x−${q})`]),sol:`Numbers that add ${b}, multiply ${c}: ${p} &amp; ${q} → <b>(x+${p})(x+${q})</b>`}; }
+  if(r<.6){ const p=R(1,8),q=R(1,8); const b=-(p+q),c=p*q; const sol = p===q?`x = ${p}`:`x = ${Math.min(p,q)} or ${Math.max(p,q)}`; return {tag:"Solve quadratic",q:`Solve x² ${b<0?"−":"+"} ${Math.abs(b)}x + ${c} = 0`,ans:sol,opts:shuffle([sol,`x = ${p} or ${q+1}`,`x = ${-p} or ${-q}`,`x = ${p+1} or ${q}`]),sol:`Factors (x−${p})(x−${q}) → <b>${sol}</b>`}; }
+  if(r<.78){ const m=R(-4,4)||2, x=R(-3,3), b=R(-6,6); const y=m*x+b; return {tag:"Linear function",q:`For y = ${m}x ${b<0?"−":"+"} ${Math.abs(b)}, find y when x = ${x}`,ans:String(y),opts:choices(y,nearby(y,4)).list,sol:`${m}(${x})${b<0?"−":"+"}${Math.abs(b)} = <b>${y}</b>`}; }
+  const a=R(2,5), B=R(2,9), b=R(1,12); const k=a*B-b; return {tag:"Inequality",q:`Solve: ${a}x − ${b} > ${k}`,ans:`x > ${B}`,opts:shuffle([`x > ${B}`,`x < ${B}`,`x > ${B+1}`,`x ≥ ${B}`]),sol:`${a}x > ${k+b}, so x > ${(k+b)}/${a} = <b>${B}</b>`};
+};
+
+/* ---- Grade 10 · Geometry ---- */
+M[10] = step => {
+  const r=Math.random();
+  if(r<.2){ const a=R(20,70); const kind=pick(["complementary","supplementary"]); const o=kind==="complementary"?90-a:180-a; return {tag:"Angle pairs",q:`Two ${kind} angles. One is ${a}°. The other?`,ans:String(o),opts:choices(o,nearby(o,7)).list,sol:`${kind==="complementary"?90:180}° − ${a}° = <b>${o}°</b>`}; }
+  if(r<.4){ const a=R(30,80),b=R(30,80); const c=180-a-b; return {tag:"Triangle angles",q:`Triangle has angles ${a}° and ${b}°. Third angle?`,ans:String(c),opts:choices(c,nearby(c,8)).list,sol:`180 − ${a} − ${b} = <b>${c}°</b>`}; }
+  if(r<.58){ const trip=pick([[3,4,5],[6,8,10],[5,12,13],[8,15,17]]); const [a,b,c]=trip; const x1=R(-3,3),y1=R(-3,3); return {tag:"Distance formula",q:`Distance between (0, 0) and (${a}, ${b})?`,ans:String(c),opts:choices(c,nearby(c,3)).list,sol:`√(${a}²+${b}²) = <b>${c}</b>`}; }
+  if(r<.74){ const rr=R(2,9); const area=Math.round(Math.PI*rr*rr*100)/100; return {tag:"Circle area",q:`Circle radius ${rr}. Area? (π≈3.14)`,ans:String(Math.round(3.14*rr*rr*100)/100),opts:shuffle([String(Math.round(3.14*rr*rr*100)/100),String(Math.round(2*3.14*rr*100)/100),String(3.14*rr),String(rr*rr)]),sol:`πr² = 3.14×${rr}² = <b>${Math.round(3.14*rr*rr*100)/100}</b>`}; }
+  const ang=pick([30,45,60]); const vmap={30:"1/2",45:"√2/2",60:"√3/2"}; const v=vmap[ang]; const pool=["1/2","√2/2","√3/2","1","0"].filter(x=>x!==v); return {tag:"Right-triangle trig",q:`sin(${ang}°) = ?`,ans:v,opts:shuffle([v,...shuffle(pool).slice(0,3)]),sol:`sin(${ang}°) = <b>${v}</b>`};
+};
+
+/* ---- Grade 11 · Algebra II ---- */
+M[11] = step => {
+  const r=Math.random();
+  if(r<.22){ const a=1; let b=R(-6,6); if(b===0)b=3; let c=R(-6,6); if(c===0)c=2; const disc=b*b-4*a*c; const bt=b<0?`− ${-b}`:`+ ${b}`; const ct=c<0?`− ${-c}`:`+ ${c}`; return {tag:"Discriminant",q:`Discriminant of x² ${bt}x ${ct} = 0`,ans:String(disc),opts:choices(disc,nearby(disc,6)).list,sol:`b²−4ac = (${b})²−4(${c}) = <b>${disc}</b>`}; }
+  if(r<.42){ const base=pick([2,3,5,10]), e=R(1,4); const v=Math.pow(base,e); return {tag:"Logarithms",q:`Evaluate log<sub>${base}</sub>(${v})`,ans:String(e),opts:choices(e,[()=>e+1,()=>e-1,()=>v,()=>base]).list,sol:`${base}^${e} = ${v} → <b>${e}</b>`}; }
+  if(r<.6){ const a=R(2,5),b=R(1,6); const aa=-b, sol=`${a}i`; // arithmetic with complex
+    const x=R(1,5),y=R(1,5),u=R(1,5),v=R(1,5); return {tag:"Complex numbers",q:`(${x} + ${y}i) + (${u} + ${v}i) = ?`,ans:`${x+u} + ${y+v}i`,opts:shuffle([`${x+u} + ${y+v}i`,`${x+u} + ${y*v}i`,`${x*u} + ${y+v}i`,`${x+u+y+v}i`]),sol:`Add real &amp; imaginary: <b>${x+u} + ${y+v}i</b>`}; }
+  if(r<.78){ const a1=R(1,6), d=R(2,6), n=R(4,9); const an=a1+(n-1)*d; return {tag:"Arithmetic sequence",q:`First term ${a1}, common difference ${d}. Find the ${n}th term.`,ans:String(an),opts:choices(an,nearby(an,5)).list,sol:`a₁+(n−1)d = ${a1}+${n-1}×${d} = <b>${an}</b>`}; }
+  const f=`x²+${R(1,5)}`, x=R(2,5); const inner=R(1,4); const fx=inner*inner+ Number(f.split("+")[1]); return {tag:"Function composition",q:`f(x)=x²+${f.split("+")[1]}. Find f(${inner}).`,ans:String(fx),opts:choices(fx,nearby(fx,5)).list,sol:`${inner}² + ${f.split("+")[1]} = <b>${fx}</b>`};
+};
+
+/* ---- Grade 12 · Precalculus / Calc ---- */
+M[12] = step => {
+  const r=Math.random();
+  if(r<.22){ const ang=pick([0,30,45,60,90]); const cmap={0:"1",30:"√3/2",45:"√2/2",60:"1/2",90:"0"}; const cos=cmap[ang]; const pool=["1","√3/2","√2/2","1/2","0"].filter(x=>x!==cos); return {tag:"Exact trig values",q:`cos(${ang}°) = ?`,ans:cos,opts:shuffle([cos,...shuffle(pool).slice(0,3)]),sol:`cos(${ang}°) = <b>${cos}</b>`}; }
+  if(r<.42){ const a=R(2,6),p=R(2,4); // d/dx a x^p = a p x^(p-1)
+    return {tag:"Derivative (power rule)",q:`d/dx [ ${a}x<sup>${p}</sup> ] = ?`,ans:`${a*p}x^${p-1}`,opts:shuffle([`${a*p}x^${p-1}`,`${a*p}x^${p}`,`${a}x^${p-1}`,`${a*(p-1)}x^${p-1}`]),sol:`Power rule: ${a}·${p}x^(${p}−1) = <b>${a*p}x<sup>${p-1}</sup></b>`}; }
+  if(r<.6){ const a=R(2,5),p=R(2,3),x=R(1,3); const v=a*p*Math.pow(x,p-1); return {tag:"Derivative at a point",q:`f(x)=${a}x<sup>${p}</sup>. Find f′(${x}).`,ans:String(v),opts:choices(v,nearby(v,6)).list,sol:`f′(x)=${a*p}x<sup>${p-1}</sup>; f′(${x}) = <b>${v}</b>`}; }
+  if(r<.78){ const a=R(2,5),b=R(1,6),x0=R(1,4); const lim=a*x0+b; return {tag:"Limit",q:`lim<sub>x→${x0}</sub> (${a}x + ${b}) = ?`,ans:String(lim),opts:choices(lim,nearby(lim,4)).list,sol:`Substitute x=${x0}: <b>${lim}</b>`}; }
+  const a=R(2,5),p=R(1,3); const co=a, np=p+1; return {tag:"Antiderivative",q:`∫ ${a}x<sup>${p}</sup> dx = ? (ignore +C)`,ans:`${frac(a,np)}x^${np}`,opts:shuffle([`${frac(a,np)}x^${np}`,`${a*p}x^${p-1}`,`${a}x^${np}`,`${frac(a,p)}x^${p}`]),sol:`Add 1 to power, divide: <b>${frac(a,np)}x<sup>${np}</sup></b>`};
+};
+
+/* ============================================================
+   READING GENERATORS
+   ============================================================ */
+
+/* Vocabulary banks by band */
+const VOCAB = {
+  A:[ // grades 1-2
+    {w:"happy",pos:"adjective",syn:["glad","joyful"],ant:["sad"],s:"The puppy was ___ to see its owner."},
+    {w:"big",pos:"adjective",syn:["large","huge"],ant:["small"],s:"An elephant is a very ___ animal."},
+    {w:"fast",pos:"adjective",syn:["quick","speedy"],ant:["slow"],s:"The cheetah can run very ___."},
+    {w:"cold",pos:"adjective",syn:["chilly","icy"],ant:["hot"],s:"In winter the air is ___."},
+    {w:"begin",pos:"verb",syn:["start"],ant:["end"],s:"We ___ class when the bell rings."},
+    {w:"kind",pos:"adjective",syn:["nice","caring"],ant:["mean"],s:"She was ___ and helped the lost boy."},
+    {w:"brave",pos:"adjective",syn:["bold","fearless"],ant:["afraid"],s:"The ___ firefighter ran into the smoke."},
+    {w:"tiny",pos:"adjective",syn:["small","little"],ant:["huge"],s:"An ant is a ___ insect."},
+    {w:"loud",pos:"adjective",syn:["noisy"],ant:["quiet"],s:"The thunder was very ___."},
+    {w:"glad",pos:"adjective",syn:["happy","pleased"],ant:["upset"],s:"I am ___ that you came."}
+  ],
+  B:[ // grades 3-5
+    {w:"ancient",pos:"adjective",syn:["very old","aged"],ant:["modern"],s:"The ___ ruins were thousands of years old."},
+    {w:"fragile",pos:"adjective",syn:["delicate","breakable"],ant:["sturdy"],s:"Handle the ___ glass with care."},
+    {w:"generous",pos:"adjective",syn:["giving","unselfish"],ant:["stingy"],s:"The ___ donor gave most of the money."},
+    {w:"reluctant",pos:"adjective",syn:["unwilling","hesitant"],ant:["eager"],s:"He was ___ to try the spicy food."},
+    {w:"abundant",pos:"adjective",syn:["plentiful"],ant:["scarce"],s:"Water was ___ after the heavy rain."},
+    {w:"vacant",pos:"adjective",syn:["empty","unoccupied"],ant:["occupied"],s:"The ___ house had no furniture."},
+    {w:"swift",pos:"adjective",syn:["fast","rapid"],ant:["sluggish"],s:"A ___ current carried the boat downstream."},
+    {w:"weary",pos:"adjective",syn:["tired","exhausted"],ant:["energetic"],s:"After the long hike she felt ___."},
+    {w:"curious",pos:"adjective",syn:["inquisitive"],ant:["indifferent"],s:"The ___ child asked many questions."},
+    {w:"vast",pos:"adjective",syn:["huge","immense"],ant:["tiny"],s:"The ___ desert stretched for miles."}
+  ],
+  C:[ // grades 6-8
+    {w:"meticulous",pos:"adjective",syn:["careful","precise"],ant:["careless"],s:"The ___ scientist recorded every detail."},
+    {w:"ambiguous",pos:"adjective",syn:["unclear","vague"],ant:["clear"],s:"His ___ answer could mean two things."},
+    {w:"candid",pos:"adjective",syn:["honest","frank"],ant:["secretive"],s:"She gave a ___ opinion of the plan."},
+    {w:"diligent",pos:"adjective",syn:["hardworking"],ant:["lazy"],s:"The ___ student studied every night."},
+    {w:"frugal",pos:"adjective",syn:["thrifty","economical"],ant:["wasteful"],s:"Being ___, he saved most of his pay."},
+    {w:"obsolete",pos:"adjective",syn:["outdated"],ant:["current"],s:"Floppy disks are now ___ technology."},
+    {w:"lucid",pos:"adjective",syn:["clear","coherent"],ant:["confusing"],s:"Her ___ explanation made it easy to follow."},
+    {w:"resilient",pos:"adjective",syn:["tough","adaptable"],ant:["fragile"],s:"The ___ team recovered from the loss."},
+    {w:"trivial",pos:"adjective",syn:["minor","unimportant"],ant:["significant"],s:"Don't worry about such a ___ mistake."},
+    {w:"vivid",pos:"adjective",syn:["bright","intense"],ant:["dull"],s:"He had a ___ memory of the trip."}
+  ],
+  D:[ // grades 9-12
+    {w:"ephemeral",pos:"adjective",syn:["fleeting","short-lived"],ant:["permanent"],s:"Fame can be ___, fading within months."},
+    {w:"ubiquitous",pos:"adjective",syn:["everywhere","omnipresent"],ant:["rare"],s:"Smartphones are now ___ in daily life."},
+    {w:"pragmatic",pos:"adjective",syn:["practical","realistic"],ant:["idealistic"],s:"She took a ___ approach to the budget."},
+    {w:"austere",pos:"adjective",syn:["severe","plain"],ant:["lavish"],s:"The monk lived an ___ life."},
+    {w:"benevolent",pos:"adjective",syn:["kind","charitable"],ant:["malevolent"],s:"The ___ ruler lowered taxes for the poor."},
+    {w:"capricious",pos:"adjective",syn:["unpredictable","fickle"],ant:["steady"],s:"The ___ weather changed within minutes."},
+    {w:"esoteric",pos:"adjective",syn:["obscure","specialized"],ant:["common"],s:"The lecture covered ___ topics few understood."},
+    {w:"prudent",pos:"adjective",syn:["wise","cautious"],ant:["reckless"],s:"A ___ investor avoids unnecessary risk."},
+    {w:"verbose",pos:"adjective",syn:["wordy","long-winded"],ant:["concise"],s:"The ___ report repeated the same point."},
+    {w:"tenacious",pos:"adjective",syn:["persistent","determined"],ant:["yielding"],s:"Her ___ effort finally paid off."}
+  ]
+};
+const bandFor = g => g<=2?"A": g<=5?"B": g<=8?"C":"D";
+
+/* Analogy relation pairs by difficulty */
+const ANALOGY = {
+  A:[["dog","puppy","cat","kitten"],["hot","cold","up","down"],["bird","fly","fish","swim"],["day","night","sun","moon"]],
+  B:[["author","book","painter","painting"],["thirsty","drink","tired","sleep"],["bee","hive","bird","nest"],["seed","plant","egg","bird"]],
+  C:[["doctor","hospital","teacher","school"],["whisper","shout","walk","run"],["chapter","book","scene","play"],["famine","food","drought","water"]],
+  D:[["arid","desert","frigid","tundra"],["novel","novelist","sculpture","sculptor"],["ovation","applause","ovate","approve"],["transient","permanent","sporadic","constant"]]
+};
+
+/* Grammar items */
+function grammarQ(g){
+  const set=[];
+  set.push(()=>{ const w=pick([["their","there","they're","Put it over ___ by the wall.","there"],["your","you're","yore","___ going to love this gift.","you're"],["its","it's","its'","The dog wagged ___ tail.","its"],["to","too","two","I want to come ___.","too"]]); 
+    return {tag:"Word choice",q:w[3].replace("___",'<span class="blank">___</span>'),ans:w[4],opts:shuffle([w[0],w[1],w[2]]).slice(0,3).includes(w[4])?shuffle([w[0],w[1],w[2]]):shuffle([w[0],w[1],w[2],w[4]]).slice(0,4),sol:`Correct word: <b>${w[4]}</b>`}; });
+  set.push(()=>{ const v=pick([["run","ran","runs","Yesterday she ___ to the store.","ran"],["go","went","gone","They ___ home an hour ago.","went"],["eat","ate","eaten","He ___ breakfast before school.","ate"],["see","saw","seen","We ___ a movie last night.","saw"]]);
+    return {tag:"Verb tense",q:v[3].replace("___",'<span class="blank">___</span>'),ans:v[4],opts:shuffle([v[0],v[1],v[2]]),sol:`Past tense: <b>${v[4]}</b>`}; });
+  set.push(()=>{ const s=pick([["child","children"],["mouse","mice"],["leaf","leaves"],["foot","feet"],["tooth","teeth"],["goose","geese"]]);
+    return {tag:"Plural form",q:`What is the plural of "<b>${s[0]}</b>"?`,ans:s[1],opts:shuffle([s[1],s[0]+"s",s[0]+"es",s[0]+"'s"]),sol:`Plural of ${s[0]} is <b>${s[1]}</b>`}; });
+  set.push(()=>{ const p=pick([["The dog barked loudly.","barked","verb"],["She is very kind.","kind","adjective"],["They ran quickly.","quickly","adverb"],["The blue car is fast.","car","noun"]]);
+    return {tag:"Parts of speech",q:`In "<i>${p[0]}</i>", what part of speech is "<b>${p[1]}</b>"?`,ans:p[2],opts:shuffle(["noun","verb","adjective","adverb"]),sol:`"${p[1]}" is a <b>${p[2]}</b>`}; });
+  return pick(set)();
+}
+
+/* ---------- Reading comprehension passage generator ---------- */
+const ANIMALS=[
+  {n:"Arctic fox",hab:"the frozen tundra",food:"small rodents and birds",trait:"thick white fur",baby:"a kit",extra:"Its fur changes color with the seasons for camouflage."},
+  {n:"camel",hab:"hot desert regions",food:"thorny plants and dry grass",trait:"fat-storing humps",baby:"a calf",extra:"It can go for days without drinking water."},
+  {n:"emperor penguin",hab:"the icy Antarctic coast",food:"fish and squid",trait:"a layer of blubber",baby:"a chick",extra:"Fathers balance the egg on their feet to keep it warm."},
+  {n:"kangaroo",hab:"the grasslands of Australia",food:"grasses and leaves",trait:"powerful back legs",baby:"a joey",extra:"It carries its young in a built-in pouch."},
+  {n:"sloth",hab:"tropical rainforest trees",food:"leaves and buds",trait:"a very slow metabolism",baby:"a pup",extra:"It moves so slowly that algae can grow on its fur."},
+  {n:"bald eagle",hab:"forests near lakes and rivers",food:"fish and small mammals",trait:"sharp talons and keen eyesight",baby:"an eaglet",extra:"It can spot prey from far above the water."}
+];
+const INVENTORS=[
+  {n:"a young engineer named Mira",made:"a low-cost water filter",prob:"many villages had no clean drinking water",res:"thousands of families could finally drink safely",when:"a few years ago"},
+  {n:"an inventor named Theo",made:"a solar-powered lamp",prob:"students could not study after dark without electricity",res:"children could read and study at night",when:"in the early 2000s"},
+  {n:"a scientist named Dr. Owens",made:"a faster vaccine process",prob:"diseases spread quicker than medicine could be made",res:"doctors could respond to outbreaks much sooner",when:"recently"},
+  {n:"a teenager named Sam",made:"an app that maps safe walking routes",prob:"people felt unsafe walking home at night",res:"the whole town began using it within months",when:"last year"}
+];
+const STORIES=[
+  {c:"Lena",goal:"win the school science fair",prob:"her first experiment failed the night before",act:"she stayed up rebuilding it with a new idea",res:"the judges awarded her first place",feel:"proud and relieved",lesson:"persistence pays off"},
+  {c:"Marcus",goal:"make the soccer team",prob:"he kept missing his shots in practice",act:"he asked the coach for extra training every morning",res:"he scored the winning goal at tryouts",feel:"confident",lesson:"hard work beats natural talent"},
+  {c:"Priya",goal:"help her shy classmate make friends",prob:"the new student ate lunch alone every day",act:"she invited him to join her table and her club",res:"he soon had a group of friends",feel:"happy and kind",lesson:"small acts of kindness matter"},
+  {c:"Theo",goal:"save enough money for a bike",prob:"he kept spending his allowance on snacks",act:"he started a small dog-walking business instead",res:"he bought the bike by the end of summer",feel:"accomplished",lesson:"saving requires discipline"}
+];
+
+function distractorsFrom(pool, key, correct){
+  const opts=new Set();
+  shuffle(pool).forEach(o=>{ if(o[key] && o[key]!==correct) opts.add(o[key]); });
+  return [...opts].slice(0,3);
+}
+
+function comprehension(g){
+  const adv = g>=6;
+  const kind = pick(adv? ["animal","inventor","story","story"]:["animal","story","animal"]);
+  let passage, q, ans, opts, tag="Reading comprehension", sol;
+
+  if(kind==="animal"){
+    const a=pick(ANIMALS);
+    passage = `The ${a.n} is well adapted to its environment. It lives in ${a.hab}, where it feeds mainly on ${a.food}. To survive there, the ${a.n} has ${a.trait}. ${a.extra} A baby ${a.n} is called ${a.baby}.`;
+    const qt=pick(adv?["where","food","main","infer","baby"]:["where","food","baby","main"]);
+    if(qt==="where"){ q=`Where does the ${a.n} live?`; ans=a.hab; opts=shuffle([ans,...distractorsFrom(ANIMALS,"hab",ans)]); sol=`The passage says it lives in <b>${a.hab}</b>.`; }
+    else if(qt==="food"){ q=`What does the ${a.n} mainly eat?`; ans=a.food; opts=shuffle([ans,...distractorsFrom(ANIMALS,"food",ans)]); sol=`It feeds mainly on <b>${a.food}</b>.`; }
+    else if(qt==="baby"){ q=`What is a baby ${a.n} called?`; ans=a.baby; opts=shuffle([ans,...distractorsFrom(ANIMALS,"baby",ans)]); sol=`The passage states a baby is called <b>${a.baby}</b>.`; }
+    else if(qt==="main"){ q="What is this passage mostly about?"; ans=`How the ${a.n} is suited to where it lives`; opts=shuffle([ans,"A day in the life of a zookeeper","Why deserts are dangerous","How to take care of a pet"]); sol="It focuses on the animal's adaptations — the <b>main idea</b>."; tag="Main idea"; }
+    else { q=`Based on the passage, the ${a.n}'s ${a.trait} most likely helps it to:`; ans="survive in its environment"; opts=shuffle([ans,"travel to other countries","communicate with humans","change its diet completely"]); sol="The trait is described as an adaptation for survival — an <b>inference</b>."; tag="Inference"; }
+  }
+  else if(kind==="inventor"){
+    const v=pick(INVENTORS);
+    passage = `${v.when.charAt(0).toUpperCase()+v.when.slice(1)}, ${v.n} noticed a serious problem: ${v.prob}. After many attempts, they created ${v.made}. Because of this invention, ${v.res}.`;
+    const qt=pick(["what","why","result","main"]);
+    if(qt==="what"){ q="What did the inventor create?"; ans=v.made; opts=shuffle([ans,...distractorsFrom(INVENTORS,"made",ans)]); sol=`They created <b>${v.made}</b>.`; }
+    else if(qt==="why"){ q="Why was the invention needed?"; ans=`Because ${v.prob}`; opts=shuffle([ans,...distractorsFrom(INVENTORS,"prob",v.prob).map(p=>"Because "+p)]); sol=`The problem was: ${v.prob}.`; }
+    else if(qt==="result"){ q="What was the result of the invention?"; ans=v.res.charAt(0).toUpperCase()+v.res.slice(1); opts=shuffle([ans,...distractorsFrom(INVENTORS,"res",v.res).map(r=>r.charAt(0).toUpperCase()+r.slice(1))]); sol=`As a result, ${v.res}.`; }
+    else { q="What is the best title for this passage?"; ans="Solving a Problem Through Invention"; opts=shuffle([ans,"A History of Famous Cities","The Rules of a Sport","How Plants Grow"]); sol="The passage is about inventing a solution — that's the <b>main idea</b>."; tag="Main idea"; }
+  }
+  else {
+    const s=pick(STORIES);
+    passage = `${s.c} wanted to ${s.goal}. The problem was that ${s.prob}. Determined not to give up, ${s.c} decided that ${s.act}. In the end, ${s.res}. ${s.c} felt ${s.feel}.`;
+    const qt=pick(adv?["goal","prob","feel","theme","infer"]:["goal","prob","feel","how"]);
+    if(qt==="goal"){ q=`What did ${s.c} want to do?`; ans=s.goal.charAt(0).toUpperCase()+s.goal.slice(1); opts=shuffle([ans,...distractorsFrom(STORIES,"goal",s.goal).map(x=>x.charAt(0).toUpperCase()+x.slice(1))]); sol=`${s.c} wanted to <b>${s.goal}</b>.`; }
+    else if(qt==="prob"){ q=`What problem did ${s.c} face?`; ans=s.prob.charAt(0).toUpperCase()+s.prob.slice(1); opts=shuffle([ans,...distractorsFrom(STORIES,"prob",s.prob).map(x=>x.charAt(0).toUpperCase()+x.slice(1))]); sol=`The problem: ${s.prob}.`; }
+    else if(qt==="feel"||qt==="how"){ q=`How did ${s.c} most likely feel at the end?`; ans=s.feel.charAt(0).toUpperCase()+s.feel.slice(1); opts=shuffle([ans,"Bored","Angry and jealous","Frightened"]); sol=`The story ends with ${s.c} feeling <b>${s.feel}</b>.`; tag="Inference"; }
+    else if(qt==="theme"){ q="What is the theme, or lesson, of this story?"; ans=s.lesson.charAt(0).toUpperCase()+s.lesson.slice(1); opts=shuffle([ans,...distractorsFrom(STORIES,"lesson",s.lesson).map(x=>x.charAt(0).toUpperCase()+x.slice(1))]); sol=`The lesson is that <b>${s.lesson}</b>.`; tag="Theme"; }
+    else { q=`Which word best describes ${s.c}?`; ans="determined"; opts=shuffle([ans,"forgetful","selfish","fearful"]); sol=`${s.c} refused to give up — <b>determined</b> fits best.`; tag="Character"; }
+  }
+  if(opts.length>4) opts=opts.slice(0,4);
+  while(opts.length<4) opts.push(pick(["None of these","Not stated","Cannot tell","All of these"]).concat(""));
+  return {tag, passage, q, ans, opts:shuffle(opts), sol};
+}
+
+/* Reading dispatcher: scales literal -> inferential / harder vocab with step */
+const READING = g => step => {
+  const band=bandFor(g);
+  const d=dprob(step);
+  const r=Math.random();
+
+  // Early grades: more phonics/word work; few comprehension
+  if(g<=2){
+    if(r<.4){ const v=pick(VOCAB.A); const correct=pick(v.syn);
+      return {tag:"Synonyms",q:`Which word means about the same as "<b>${v.w}</b>"?`,ans:correct,opts:shuffle([correct, ...shuffle(VOCAB.A.filter(x=>x.w!==v.w)).slice(0,3).map(x=>x.w)]),sol:`"${v.w}" ≈ <b>${correct}</b>`}; }
+    if(r<.62){ const v=pick(VOCAB.A);
+      return {tag:"Sentence sense",q:v.s.replace("___",'<span class="blank">___</span>'),ans:v.w,opts:shuffle([v.w,...shuffle(VOCAB.A.filter(x=>x.w!==v.w)).slice(0,3).map(x=>x.w)]),sol:`Best fit: <b>${v.w}</b>`}; }
+    if(r<.78){ const pairs=[["cat","hat","sun","dog"],["tree","bee","car","milk"],["light","night","cup","fork"],["cake","lake","book","ring"]]; const p=pick(pairs);
+      return {tag:"Rhyming",q:`Which word rhymes with "<b>${p[0]}</b>"?`,ans:p[1],opts:shuffle([p[1],p[2],p[3],"the"]),sol:`<b>${p[1]}</b> rhymes with ${p[0]}`}; }
+    return comprehension(g);
+  }
+
+  // Mix: vocab / analogy / grammar / comprehension, harder with step
+  const compChance = .35 + d*.25; // up to ~60%
+  if(Math.random()<compChance) return comprehension(g);
+
+  const t=Math.random();
+  if(t<.4){ // vocabulary syn/ant in context
+    const v=pick(VOCAB[band]);
+    if(Math.random()<.5 || !v.ant){ const correct=pick(v.syn);
+      return {tag:"Synonyms",q:`Choose the best synonym for "<b>${v.w}</b>".`,ans:correct,opts:shuffle([correct,...shuffle(VOCAB[band].filter(x=>x.w!==v.w)).slice(0,3).map(x=>pick(x.syn))]),sol:`A synonym of "${v.w}" is <b>${correct}</b>.`};
+    } else { const correct=pick(v.ant);
+      return {tag:"Antonyms",q:`Choose the best antonym (opposite) for "<b>${v.w}</b>".`,ans:correct,opts:shuffle([correct,...v.syn.slice(0,1),...shuffle(VOCAB[band].filter(x=>x.w!==v.w)).slice(0,2).map(x=>x.w)]),sol:`An antonym of "${v.w}" is <b>${correct}</b>.`};
+    }
+  }
+  if(t<.62){ // word in context
+    const v=pick(VOCAB[band]);
+    return {tag:"Word in context",q:v.s.replace("___",'<span class="blank">___</span>'),ans:v.w,opts:shuffle([v.w,...shuffle(VOCAB[band].filter(x=>x.w!==v.w)).slice(0,3).map(x=>x.w)]),sol:`The sentence calls for <b>${v.w}</b> (${v.pos}).`};
+  }
+  if(t<.8 && g>=4){ // analogy
+    const A=pick(ANALOGY[band]); const [a,b,c,dd]=A;
+    return {tag:"Analogies",q:`<b>${a}</b> is to <b>${b}</b> as <b>${c}</b> is to ___`,ans:dd,opts:shuffle([dd,...shuffle(ANALOGY[band].filter(x=>x[3]!==dd)).slice(0,3).map(x=>x[3])]),sol:`The relationship matches: <b>${dd}</b>.`};
+  }
+  return grammarQ(g);
+};
+
+/* ============================================================
+   GAME ENGINE
+   ============================================================ */
+const SUBJ_GRADES = {
+  math:[
+    [1,"Grade 1"],[2,"Grade 2"],[3,"Grade 3"],[4,"Grade 4"],[5,"Grade 5"],[6,"Grade 6"],
+    [7,"Grade 7"],[8,"Grade 8"],[9,"Algebra I"],[10,"Geometry"],[11,"Algebra II"],[12,"Precalc"]
+  ],
+  read:[
+    [1,"Grade 1"],[2,"Grade 2"],[3,"Grade 3"],[4,"Grade 4"],[5,"Grade 5"],[6,"Grade 6"],
+    [7,"Grade 7"],[8,"Grade 8"],[9,"Grade 9"],[10,"Grade 10"],[11,"Grade 11"],[12,"Grade 12"]
+  ]
+};
+
+let run = null; // active session
+const HEARTS_MAX = 5;
+
+function genQuestion(subject, grade, step){
+  let q;
+  try{
+    q = subject==="math" ? M[grade](step) : READING(grade)(step);
+  }catch(e){ q = M[1] ? M[1](0) : {tag:"Math",q:"1 + 1 = ?",ans:"2",opts:["2","1","3","4"],sol:"<b>2</b>"}; }
+  // sanitize options -> exactly 4 unique strings incl. answer
+  let opts = (q.opts||[]).map(String);
+  const ansS = String(q.ans);
+  const seen=new Set(); const clean=[];
+  opts.forEach(o=>{ if(o!=="" && o!=="undefined" && o!=="NaN" && !seen.has(o)){ seen.add(o); clean.push(o); } });
+  if(!seen.has(ansS)){ seen.add(ansS); clean.unshift(ansS); }
+  // pad with genuinely distinct distractors
+  const numAns = Number(ansS);
+  let guard=0;
+  while(clean.length<4 && guard<60){
+    guard++;
+    let cand;
+    if(!isNaN(numAns) && ansS.trim()!==""){
+      cand = String(numAns + (guard%2? guard : -guard) * (1+R(0,3)));
+    } else {
+      cand = ansS + " (?)".slice(0, Math.min(4, 1+guard));
+    }
+    if(!seen.has(cand)){ seen.add(cand); clean.push(cand); }
+  }
+  while(clean.length<4){ const c="— "+(clean.length); if(!seen.has(c)){seen.add(c);clean.push(c);} else break; }
+  q.opts = shuffle(clean.slice(0,4));
+  if(!q.opts.includes(ansS)) q.opts[0]=ansS;
+  q.ans=ansS;
+  return q;
+}
+
+/* ---------- Rendering ---------- */
+const app = $("app");
+
+function topbar(back){
+  const bar=el("div","topbar");
+  if(back){ const b=el("button","iconbtn","‹"); b.onclick=()=>{ sTap(); back(); }; bar.appendChild(b); }
+  bar.appendChild(el("div","spacer"));
+  const xp=el("div","stat xp"); xp.innerHTML=`<span class="ico">⭐</span>${P.xp}`; bar.appendChild(xp);
+  const st=el("div","stat streak"); st.innerHTML=`<span class="ico">🔥</span>${P.streak}`; bar.appendChild(st);
+  return bar;
+}
+function heartsBar(n){
+  const w=el("div","hearts");
+  for(let i=0;i<HEARTS_MAX;i++){
+    const h=el("div","heart"+(i>=n?" lost":""));
+    h.innerHTML=`<svg viewBox="0 0 24 24"><path fill="#FF4D6D" d="M12 21s-7.5-4.6-10-9.2C.6 8.8 2.3 5 6 5c2.2 0 3.6 1.3 4.4 2.6C11.2 6.3 12.6 5 15 5c3.7 0 5.4 3.8 4 6.8C19.5 16.4 12 21 12 21z"/></svg>`;
+    w.appendChild(h);
+  }
+  return w;
+}
+
+function screenHome(){
+  app.innerHTML="";
+  app.appendChild(topbar(null));
+  const wrap=el("div","fade");
+
+  const brand=el("div","brand");
+  brand.innerHTML=`
+    <div class="mascot"><div class="spark s1">✨</div><div class="spark s2">⭐</div><div class="face">🦉</div></div>
+    <div class="logo"><span class="a">Study</span><span class="b">Quest</span></div>
+    <p class="sub" style="margin-top:6px">Endless practice that levels up as you do.<br>Pick what you want to train today.</p>`;
+  wrap.appendChild(brand);
+
+  const grid=el("div","grid");
+  const m=el("button","pickcard math");
+  m.innerHTML=`<div class="blob"></div><span class="emoji">🧮</span><div class="t">Math</div><div class="d">Grades 1–8, plus Algebra, Geometry &amp; Precalc</div>`;
+  m.onclick=()=>{ sTap(); screenGrade("math"); };
+  const r=el("button","pickcard read");
+  r.innerHTML=`<div class="blob"></div><span class="emoji">📖</span><div class="t">Reading</div><div class="d">Vocabulary, grammar, analogies &amp; comprehension</div>`;
+  r.onclick=()=>{ sTap(); screenGrade("read"); };
+  grid.appendChild(m); grid.appendChild(r);
+  wrap.appendChild(grid);
+
+  const sound=el("button","btn ghost","🔊 Sound: "+(P.sound?"On":"Off"));
+  sound.style.marginTop="18px";
+  sound.onclick=()=>{ P.sound=!P.sound; saveP(); sTap(); screenHome(); };
+  wrap.appendChild(sound);
+
+  wrap.appendChild(el("div","footnote","Progress saves automatically • Difficulty rises the longer you play"));
+  app.appendChild(wrap);
+}
+
+function screenGrade(subject){
+  app.innerHTML="";
+  app.appendChild(topbar(()=>screenHome()));
+  const wrap=el("div","fade");
+  const isMath = subject==="math";
+  wrap.appendChild(el("div",null,`<h1>${isMath?"🧮 Math":"📖 Reading"}</h1><p class="sub" style="margin:8px 0 20px">Choose a grade level, then pick Practice or Exam mode.</p>`));
+  const grid=el("div","gradegrid");
+  SUBJ_GRADES[subject].forEach(([g,label])=>{
+    const b=el("button","gradebtn"+(isMath?"":" read"));
+    const key=subject+"_"+g;
+    const best=P.best[key]||0;
+    const ex=P.bestExam[key];
+    b.innerHTML=`<div class="n">${g}</div><div class="l">${label}</div><div class="best">${ex?("📋 "+ex.pct+"%"):(best?("★ best "+best):"")}</div>`;
+    b.onclick=()=>{ sTap(); screenMode(subject,g,label); };
+    grid.appendChild(b);
+  });
+  wrap.appendChild(grid);
+  app.appendChild(wrap);
+}
+
+function screenMode(subject,grade,label){
+  app.innerHTML="";
+  app.appendChild(topbar(()=>screenGrade(subject)));
+  const wrap=el("div","fade");
+  const key=subject+"_"+grade;
+  const best=P.best[key]||0, ex=P.bestExam[key];
+  wrap.appendChild(el("div",null,`<h1>${subject==="math"?"🧮 Math":"📖 Reading"} · ${label}</h1><p class="sub" style="margin:8px 0 20px">How do you want to study?</p>`));
+  const grid=el("div","grid");
+
+  const pc=el("button","modecard");
+  pc.innerHTML=`<div class="mi">🎮</div><div><div class="mt">Practice</div><div class="md">Endless questions that level up as you go. Hearts, combos &amp; instant feedback.</div>${best?`<div class="mb">★ Best run: ${best} correct</div>`:""}</div>`;
+  pc.onclick=()=>{ sTap(); startRun(subject,grade,label); };
+
+  const ec=el("button","modecard exam");
+  ec.innerHTML=`<div class="mi">📋</div><div><div class="mt">Exam Mode</div><div class="md">A timed, STAAR / benchmark-style test. Fixed questions, flag &amp; review, scored report at the end.</div>${ex?`<div class="mb" style="color:#FFD66B">📊 Best: ${ex.pct}% — ${ex.level}</div>`:""}</div>`;
+  ec.onclick=()=>{ sTap(); screenExamSetup(subject,grade,label); };
+
+  const sc=el("button","modecard study");
+  const sd=P.studied&&P.studied[key];
+  sc.innerHTML=`<div class="mi">📚</div><div><div class="mt">Study Mode</div><div class="md">Relaxed, no pressure. See full worked solutions, learn at your own pace, and replay topics you want to nail.</div>${sd?`<div class="mb" style="color:#9DD6FF">🧠 ${sd} concepts studied</div>`:""}</div>`;
+  sc.onclick=()=>{ sTap(); startStudy(subject,grade,label); };
+
+  grid.appendChild(pc); grid.appendChild(sc); grid.appendChild(ec);
+  wrap.appendChild(grid);
+  app.appendChild(wrap);
+}
+
+let examCfg={count:20,min:0};
+function screenExamSetup(subject,grade,label){
+  app.innerHTML="";
+  app.appendChild(topbar(()=>screenMode(subject,grade,label)));
+  const wrap=el("div","fade");
+  wrap.appendChild(el("div",null,`<h1>📋 Exam Setup</h1><p class="sub" style="margin:8px 0 4px">${subject==="math"?"Math":"Reading"} · ${label}</p>`));
+
+  wrap.appendChild(el("div","setlabel","Number of questions"));
+  const r1=el("div","pillrow");
+  [[10,"Quick · 10"],[20,"Standard · 20"],[35,"Full · 35"]].forEach(([n,t])=>{
+    const p=el("button","pill"+(examCfg.count===n?" on":""),t);
+    p.onclick=()=>{ examCfg.count=n; sTap(); screenExamSetup(subject,grade,label); };
+    r1.appendChild(p);
+  });
+  wrap.appendChild(r1);
+
+  wrap.appendChild(el("div","setlabel","Time limit"));
+  const r2=el("div","pillrow");
+  [[0,"No limit"],[15,"15 min"],[30,"30 min"],[45,"45 min"]].forEach(([n,t])=>{
+    const p=el("button","pill"+(examCfg.min===n?" on":""),t);
+    p.onclick=()=>{ examCfg.min=n; sTap(); screenExamSetup(subject,grade,label); };
+    r2.appendChild(p);
+  });
+  wrap.appendChild(r2);
+
+  wrap.appendChild(el("p","disc","Exam Mode mirrors the format of standardized tests like STAAR and district common-practice (DCP) benchmarks: a fixed question set spanning easy to challenging, no instant feedback, flag-and-review navigation, and a scored performance report. Questions are auto-generated for this grade level."));
+
+  const go=el("button","btn","Start Exam");
+  go.style.marginTop="8px";
+  go.onclick=()=>{ sTap(); startExam(subject,grade,label,examCfg.count,examCfg.min); };
+  wrap.appendChild(go);
+  app.appendChild(wrap);
+}
+
+let examTimerId=null;
+function clearExamTimer(){ if(examTimerId){ clearInterval(examTimerId); examTimerId=null; } }
+
+function startExam(subject,grade,label,count,min){
+  clearExamTimer();
+  const qs=[];
+  for(let i=0;i<count;i++){
+    // spread difficulty across the grade: easy -> challenging, then shuffle order
+    const step = Math.round((i/Math.max(1,count-1))*26) + R(0,3);
+    const q = genQuestion(subject,grade,step);
+    qs.push({ q, selected:null, flagged:false });
+  }
+  // shuffle so it's not strictly easy->hard, like a real test
+  for(let i=qs.length-1;i>0;i--){ const j=R(0,i); [qs[i],qs[j]]=[qs[j],qs[i]]; }
+  run={ mode:"exam", subject,grade,label, qs, idx:0, count,
+        endTime: min>0? Date.now()+min*60000 : 0, showGrid:false };
+  screenExam();
+}
+
+function screenExam(){
+  clearExamTimer();
+  app.innerHTML="";
+  app.appendChild(topbar(()=>{ if(confirm("Quit the exam? Your progress will be lost.")){ clearExamTimer(); screenMode(run.subject,run.grade,run.label); } }));
+  const wrap=el("div");
+
+  const bar=el("div","exbar");
+  const qc=el("div","qcount"); qc.id="exQC"; bar.appendChild(qc);
+  if(run.endTime){ const tm=el("div","timer"); tm.id="exTimer"; bar.appendChild(tm); }
+  const fb=el("button","flagbtn"); fb.id="exFlag";
+  fb.onclick=()=>{ const c=run.qs[run.idx]; c.flagged=!c.flagged; sTap(); paintExam(); };
+  bar.appendChild(fb);
+  wrap.appendChild(bar);
+
+  const card=el("div","qcard"); card.id="exCard"; wrap.appendChild(card);
+
+  const nav=el("div","exnav");
+  const prev=el("button","btn ghost","‹ Prev");
+  prev.onclick=()=>{ if(run.idx>0){ run.idx--; sTap(); paintExam(); window.scrollTo(0,0);} };
+  const next=el("button","btn","Next ›");
+  next.id="exNext";
+  next.onclick=()=>{
+    if(run.idx<run.count-1){ run.idx++; sTap(); paintExam(); window.scrollTo(0,0); }
+    else confirmSubmit();
+  };
+  nav.appendChild(prev); nav.appendChild(next);
+  wrap.appendChild(nav);
+
+  const gt=el("div","gridtoggle");
+  const gtb=el("button",null,"▦ Question navigator");
+  gtb.onclick=()=>{ run.showGrid=!run.showGrid; sTap(); paintExam(); };
+  gt.appendChild(gtb);
+  wrap.appendChild(gt);
+
+  const gridWrap=el("div"); gridWrap.id="exGrid"; wrap.appendChild(gridWrap);
+
+  const sub=el("button","btn coral","Submit Exam");
+  sub.style.marginTop="14px";
+  sub.onclick=()=>confirmSubmit();
+  wrap.appendChild(sub);
+
+  app.appendChild(wrap);
+  paintExam();
+
+  if(run.endTime){
+    const tick=()=>{
+      const left=Math.max(0,Math.round((run.endTime-Date.now())/1000));
+      const m=Math.floor(left/60), s=left%60;
+      const t=$("exTimer"); if(!t){ clearExamTimer(); return; }
+      t.textContent=`${m}:${String(s).padStart(2,"0")}`;
+      t.classList.toggle("warn", left<=120);
+      if(left<=0){ clearExamTimer(); toast("Time's up — submitting"); setTimeout(submitExam,700); }
+    };
+    tick(); examTimerId=setInterval(tick,1000);
+  }
+  window.scrollTo(0,0);
+}
+
+function paintExam(){
+  const c=run.qs[run.idx], q=c.q;
+  $("exQC").textContent=`Question ${run.idx+1} of ${run.count}`;
+  const fb=$("exFlag");
+  fb.textContent = c.flagged? "⚑ Flagged" : "⚐ Flag";
+  fb.classList.toggle("on", c.flagged);
+  const card=$("exCard");
+  card.innerHTML="";
+  const tag=el("span","qtag"+(run.subject==="read"?" read":""), q.tag);
+  card.appendChild(tag);
+  if(q.passage) card.appendChild(el("div","passage", q.passage));
+  const qt=el("div","qtext mono"); qt.innerHTML=q.q; card.appendChild(qt);
+  const ans=el("div","answers");
+  const keys=["A","B","C","D"];
+  q.opts.forEach((opt,i)=>{
+    const a=el("button","ans");
+    if(c.selected===opt){ a.classList.add("correct"); }
+    a.innerHTML=`<span class="key">${keys[i]}</span><span>${opt}</span>`;
+    a.onclick=()=>{ c.selected = (c.selected===opt? null : opt); sTap(); paintExam(); };
+    ans.appendChild(a);
+  });
+  card.appendChild(ans);
+
+  $("exNext").textContent = run.idx<run.count-1? "Next ›" : "Finish ▸";
+
+  const g=$("exGrid");
+  g.innerHTML="";
+  if(run.showGrid){
+    const grid=el("div","navgrid");
+    run.qs.forEach((cc,i)=>{
+      const cell=el("button","ncell"+(cc.selected!=null?" ans":"")+(cc.flagged?" flag":"")+(i===run.idx?" cur":""), String(i+1));
+      cell.onclick=()=>{ run.idx=i; sTap(); paintExam(); window.scrollTo(0,0); };
+      grid.appendChild(cell);
+    });
+    g.appendChild(grid);
+  }
+}
+
+function confirmSubmit(){
+  const un=run.qs.filter(c=>c.selected==null).length;
+  const msg = un>0 ? `You have ${un} unanswered question${un>1?"s":""}. Submit anyway?` : "Submit your exam for scoring?";
+  if(confirm(msg)) submitExam();
+}
+
+function submitExam(){
+  clearExamTimer();
+  let correct=0;
+  run.qs.forEach(c=>{ if(c.selected===c.q.ans) correct++; });
+  const total=run.count;
+  const pct=Math.round(correct/total*100);
+  let level,cls;
+  if(pct>=85){ level="Masters Grade Level"; cls="pb-masters"; }
+  else if(pct>=70){ level="Meets Grade Level"; cls="pb-meets"; }
+  else if(pct>=50){ level="Approaches Grade Level"; cls="pb-appr"; }
+  else { level="Did Not Meet Grade Level"; cls="pb-dnm"; }
+
+  const key=run.subject+"_"+run.grade;
+  const prev=P.bestExam[key];
+  if(!prev || pct>prev.pct){ P.bestExam[key]={pct,level}; }
+  P.xp=(P.xp||0)+correct*5; saveP();
+
+  run.result={correct,total,pct,level,cls};
+  if(pct>=70){ sWin(); burst(); } else { sLvl(); }
+  screenExamResults();
+}
+
+function screenExamResults(){
+  const r=run.result;
+  app.innerHTML="";
+  app.appendChild(topbar(()=>screenHome()));
+  const s=el("div","summary fade");
+  s.appendChild(el("div","bigemoji", r.pct>=85?"🏅": r.pct>=70?"🎓": r.pct>=50?"📈":"📚"));
+  s.appendChild(el("h1",null,"Exam Complete"));
+  s.appendChild(el("p","sub", `${run.label} · ${run.subject==="math"?"Math":"Reading"}`));
+  s.appendChild(el("div","perfbadge "+r.cls, r.level));
+
+  const row=el("div","statrow");
+  const a=el("div","scard a"); a.innerHTML=`<div class="v">${r.correct}/${r.total}</div><div class="k">Correct</div>`;
+  const b=el("div","scard b"); b.innerHTML=`<div class="v">${r.pct}%</div><div class="k">Score</div>`;
+  const flagged=run.qs.filter(c=>c.flagged).length;
+  const c=el("div","scard c"); c.innerHTML=`<div class="v">+${r.correct*5}</div><div class="k">XP earned</div>`;
+  row.appendChild(a);row.appendChild(b);row.appendChild(c);
+  s.appendChild(row);
+
+  s.appendChild(el("p","disc","Performance levels are practice bands modeled on STAAR / benchmark categories (Did Not Meet · Approaches · Meets · Masters). Official tests use scaled scores that vary by grade and year, so treat this as a study estimate."));
+
+  const acts=el("div","actions");
+  const rev=el("button","btn","🔎 Review answers");
+  const reviewBox=el("div"); reviewBox.style.width="100%"; reviewBox.style.display="none";
+  rev.onclick=()=>{
+    if(reviewBox.style.display==="none"){ buildReview(reviewBox); reviewBox.style.display="block"; rev.textContent="🔼 Hide review"; }
+    else { reviewBox.style.display="none"; rev.textContent="🔎 Review answers"; }
+  };
+  const retake=el("button","btn green","🔁 New exam");
+  retake.onclick=()=>{ sTap(); startExam(run.subject,run.grade,run.label,examCfg.count,examCfg.min); };
+  const change=el("button","btn ghost","Change grade");
+  change.onclick=()=>{ sTap(); screenGrade(run.subject); };
+  const home=el("button","btn ghost","🏠 Home");
+  home.onclick=()=>{ sTap(); screenHome(); };
+  acts.appendChild(rev);acts.appendChild(retake);acts.appendChild(change);acts.appendChild(home);
+  s.appendChild(acts);
+  s.appendChild(reviewBox);
+  app.appendChild(s);
+  window.scrollTo(0,0);
+}
+
+function buildReview(box){
+  box.innerHTML="";
+  const keys=["A","B","C","D"];
+  run.qs.forEach((c,i)=>{
+    const q=c.q;
+    const card=el("div","reviewq");
+    const ok = c.selected===q.ans;
+    const head=el("div","rh");
+    head.innerHTML=`<span>Q${i+1} · ${q.tag}</span><span>${ok?"✅ Correct":(c.selected==null?"⚪ Skipped":"❌ Incorrect")}</span>`;
+    card.appendChild(head);
+    if(q.passage) card.appendChild(el("div","passage", q.passage));
+    const qt=el("div","rq mono"); qt.innerHTML=q.q; card.appendChild(qt);
+    q.opts.forEach((opt,k)=>{
+      let cls="ropt";
+      if(opt===q.ans) cls+=" good";
+      else if(opt===c.selected) cls+=" picked";
+      const o=el("div",cls); o.innerHTML=`<b>${keys[k]}</b> ${opt}`;
+      card.appendChild(o);
+    });
+    if(q.sol){ const sol=el("div","rsol"); sol.innerHTML="Solution: "+q.sol; card.appendChild(sol); }
+    box.appendChild(card);
+  });
+}
+
+/* ---------- Study Mode: relaxed, explanation-first learning ---------- */
+function startStudy(subject,grade,label){
+  run={ mode:"study", subject,grade,label, step:0, seen:0, mastered:0, goodStreak:0, wantTag:null, revealed:false, picked:null };
+  nextStudyCard();
+}
+function makeStudyQ(){
+  let q;
+  if(run.wantTag){
+    for(let i=0;i<35;i++){ q=genQuestion(run.subject,run.grade,run.step); if(q.tag===run.wantTag) break; }
+    run.wantTag=null;
+  } else q=genQuestion(run.subject,run.grade,run.step);
+  return q;
+}
+function nextStudyCard(){
+  run.current=makeStudyQ();
+  run.revealed=false; run.picked=null;
+  screenStudy();
+}
+function studyKey(){ return run.subject+"_"+run.grade; }
+
+function screenStudy(){
+  app.innerHTML="";
+  app.appendChild(topbar(()=>{ if(run.seen>0) screenStudyRecap(); else screenMode(run.subject,run.grade,run.label); }));
+  const q=run.current;
+  const wrap=el("div","fade");
+
+  const sbar=el("div","studybar");
+  const a=el("div","studystat","📘 Studied: "+run.seen);
+  const b=el("div","studystat","🧠 Got it: "+run.mastered);
+  sbar.appendChild(a); sbar.appendChild(b);
+  const chips=el("div","difchips");
+  const easier=el("button","dchip","⏷ Easier");
+  easier.onclick=()=>{ run.step=Math.max(0,run.step-4); sTap(); if(!run.revealed){ run.current=makeStudyQ(); run.picked=null; } toast("Difficulty: easier"); screenStudy(); };
+  const harder=el("button","dchip","⏶ Harder");
+  harder.onclick=()=>{ run.step=run.step+4; sTap(); if(!run.revealed){ run.current=makeStudyQ(); run.picked=null; } toast("Difficulty: harder"); screenStudy(); };
+  chips.appendChild(easier); chips.appendChild(harder);
+  sbar.appendChild(chips);
+  wrap.appendChild(sbar);
+
+  const lvl=el("div","levelup", "Difficulty level "+(Math.floor(run.step/4)+1)+" · tap a choice or reveal the solution");
+  wrap.appendChild(lvl);
+
+  const card=el("div","qcard pop");
+  card.appendChild(el("span","qtag study", q.tag));
+  if(q.passage) card.appendChild(el("div","passage", q.passage));
+  const qt=el("div","qtext mono"); qt.innerHTML=q.q; card.appendChild(qt);
+
+  const ans=el("div","answers");
+  const keys=["A","B","C","D"];
+  q.opts.forEach((opt,i)=>{
+    const o=el("button","ans");
+    o.innerHTML=`<span class="key">${keys[i]}</span><span>${opt}</span>`;
+    if(run.revealed){
+      o.classList.add("locked");
+      if(opt===q.ans) o.classList.add("correct");
+      else if(opt===run.picked) o.classList.add("wrong");
+      else o.classList.add("dim");
+    } else {
+      o.onclick=()=>{ run.picked=opt; run.revealed=true; if(opt===q.ans){ sGood(); } else { sBad(); } screenStudy(); window.scrollTo(0,document.body.scrollHeight); };
+    }
+    ans.appendChild(o);
+  });
+  card.appendChild(ans);
+
+  if(!run.revealed){
+    const rb=el("button","btn ghost reveal-btn","💡 Show worked solution");
+    rb.onclick=()=>{ run.revealed=true; run.picked=null; sTap(); screenStudy(); window.scrollTo(0,document.body.scrollHeight); };
+    card.appendChild(rb);
+  } else {
+    const sol=el("div","solbox");
+    let head;
+    if(run.picked==null) head="Worked solution";
+    else if(run.picked===q.ans) head="✅ Correct — here's why";
+    else head="Let's walk through it";
+    sol.innerHTML=`<div class="sh">${head}</div>${q.sol || ("The answer is <b>"+q.ans+"</b>.")}`;
+    card.appendChild(sol);
+
+    const sr=el("div","selfrow");
+    const got=el("button","btn blue","👍 Got it");
+    got.onclick=()=>{
+      run.seen++; run.mastered++; run.goodStreak++;
+      P.studied[studyKey()]=(P.studied[studyKey()]||0)+1; P.xp=(P.xp||0)+5; saveP();
+      if(run.goodStreak>=3 && run.step<32){ run.step+=2; run.goodStreak=0; toast("Leveling you up gently"); }
+      sGood(); nextStudyCard();
+    };
+    const more=el("button","btn ghost","🔁 More like this");
+    more.onclick=()=>{
+      run.seen++; run.goodStreak=0; run.wantTag=q.tag;
+      P.studied[studyKey()]=(P.studied[studyKey()]||0)+1; saveP();
+      sTap(); nextStudyCard();
+    };
+    sr.appendChild(got); sr.appendChild(more);
+    card.appendChild(sr);
+  }
+
+  wrap.appendChild(card);
+
+  const fin=el("button","btn ghost", run.seen>0? "Finish studying" : "Back");
+  fin.style.marginTop="6px";
+  fin.onclick=()=>{ sTap(); if(run.seen>0) screenStudyRecap(); else screenMode(run.subject,run.grade,run.label); };
+  wrap.appendChild(fin);
+
+  app.appendChild(wrap);
+}
+
+function screenStudyRecap(){
+  app.innerHTML="";
+  app.appendChild(topbar(()=>screenHome()));
+  const s=el("div","study-recap fade");
+  s.appendChild(el("div","bigemoji","📚"));
+  s.appendChild(el("h1",null,"Nice studying!"));
+  s.appendChild(el("p","sub", `${run.label} · ${run.subject==="math"?"Math":"Reading"}`));
+  const row=el("div","statrow");
+  const a=el("div","scard b"); a.innerHTML=`<div class="v">${run.seen}</div><div class="k">Concepts studied</div>`;
+  const b=el("div","scard a"); b.innerHTML=`<div class="v">${run.mastered}</div><div class="k">Marked "got it"</div>`;
+  const tot=P.studied[studyKey()]||0;
+  const c=el("div","scard c"); c.innerHTML=`<div class="v">${tot}</div><div class="k">All-time total</div>`;
+  row.appendChild(a);row.appendChild(b);row.appendChild(c);
+  s.appendChild(row);
+  s.appendChild(el("p","sub center","No scores, no pressure — every card you reviewed is progress."));
+  const acts=el("div","actions");
+  const keep=el("button","btn blue","📚 Keep studying");
+  keep.onclick=()=>{ sTap(); startStudy(run.subject,run.grade,run.label); };
+  const change=el("button","btn ghost","Change grade");
+  change.onclick=()=>{ sTap(); screenGrade(run.subject); };
+  const home=el("button","btn ghost","🏠 Home");
+  home.onclick=()=>{ sTap(); screenHome(); };
+  acts.appendChild(keep);acts.appendChild(change);acts.appendChild(home);
+  s.appendChild(acts);
+  app.appendChild(s);
+  window.scrollTo(0,0);
+}
+
+function startRun(subject,grade,label){
+  run={ subject,grade,label,hearts:HEARTS_MAX,step:0,correct:0,total:0,combo:0,bestCombo:0,xp:0,lastLevel:0 };
+  screenLesson();
+}
+
+function screenLesson(){
+  if(run.hearts<=0){ return screenSummary(false); }
+  const q = genQuestion(run.subject, run.grade, run.step);
+  run.current=q;
+  app.innerHTML="";
+  app.appendChild(topbar(()=>{ if(confirm("Quit this session? Your XP is saved.")) screenHome(); }));
+
+  const wrap=el("div");
+  // progress + hearts row
+  const top=el("div");
+  const prow=el("div","progwrap");
+  prow.appendChild(heartsBar(run.hearts));
+  const bar=el("div","progbar"); const fill=el("div","progfill"); bar.appendChild(fill); prow.appendChild(bar);
+  const combo=el("div","combo", run.combo>1?("×"+run.combo):"");
+  prow.appendChild(combo);
+  top.appendChild(prow);
+  // level-up tracker text
+  const lvl=Math.floor(run.step/5);
+  const lu=el("div","levelup", lvl>0? `Difficulty Level ${lvl+1}` : "");
+  top.appendChild(lu);
+  wrap.appendChild(top);
+
+  const card=el("div","qcard pop");
+  const tag=el("span","qtag"+(run.subject==="read"?" read":""), q.tag);
+  card.appendChild(tag);
+  if(q.passage){ const p=el("div","passage", q.passage); card.appendChild(p); }
+  const qt=el("div","qtext mono"); qt.innerHTML=q.q; card.appendChild(qt);
+  wrap.appendChild(card);
+
+  const ans=el("div","answers");
+  const keys=["A","B","C","D"];
+  q.opts.forEach((opt,i)=>{
+    const a=el("button","ans");
+    a.innerHTML=`<span class="key">${keys[i]}</span><span>${opt}</span>`;
+    a.onclick=()=>handleAnswer(opt, a, ans, fill);
+    ans.appendChild(a);
+  });
+  wrap.appendChild(ans);
+
+  // animate progress (relative to a 10-question milestone for visual rhythm)
+  setTimeout(()=>{ fill.style.width = ((run.step%10)/10*100)+"%"; },50);
+  app.appendChild(wrap);
+  window.scrollTo(0,0);
+}
+
+function handleAnswer(opt, btn, container, fill){
+  if(container.classList.contains("done")) return;
+  container.classList.add("done");
+  const q=run.current;
+  const correct = opt === q.ans;
+  run.total++;
+  // lock & reveal
+  [...container.children].forEach(c=>{
+    c.classList.add("locked");
+    const label=c.querySelector("span:last-child").textContent;
+    if(label===q.ans) c.classList.add("correct");
+    else if(c===btn) c.classList.add("wrong");
+    else c.classList.add("dim");
+  });
+
+  if(correct){
+    run.correct++; run.combo++; run.bestCombo=Math.max(run.bestCombo,run.combo);
+    run.step++;
+    const mult = 1 + Math.min(4, Math.floor(run.combo/3));
+    const gain = 10*mult;
+    run.xp += gain; P.xp += gain; saveP();
+    sGood();
+    fill.style.width = ((run.step%10)/10*100)+"%";
+    const newLvl=Math.floor(run.step/5);
+    const leveled = newLvl>run.lastLevel;
+    if(leveled){ run.lastLevel=newLvl; sLvl(); }
+    showFeedback(true, leveled? `Level up! Questions just got harder.` : (q.sol||"Nice work!"), gain, mult);
+  } else {
+    run.combo=0; run.hearts--;
+    sBad();
+    if(navigator.vibrate) try{navigator.vibrate(60);}catch(e){}
+    showFeedback(false, q.sol||("The answer was "+q.ans+"."), 0, 1);
+  }
+}
+
+function showFeedback(ok, html, gain, mult){
+  const fb=$("feedback");
+  fb.className="feedback show "+(ok?"ok":"no");
+  $("fbTitle").innerHTML = ok
+    ? `✅ Correct! <span style="font-weight:800;color:#1d9e74">+${gain} XP${mult>1?` (×${mult} combo)`:""}</span>`
+    : `❌ Not quite${run.hearts<=0?"":" — you lost a heart"}`;
+  $("fbSol").innerHTML = html;
+  const btn=$("fbBtn");
+  btn.className="btn"+(ok?" green":" coral");
+  if(run.hearts<=0){ btn.textContent="See results"; }
+  else { btn.textContent = ok? "Continue" : "Got it"; }
+  btn.onclick=()=>{
+    fb.classList.remove("show");
+    setTimeout(()=>{ if(run.hearts<=0) screenSummary(false); else screenLesson(); },220);
+  };
+}
+
+function screenSummary(){
+  // finalize best
+  const key=run.subject+"_"+run.grade;
+  const reached = run.correct;
+  if(reached > (P.best[key]||0)){ P.best[key]=reached; }
+  const acc = run.total? Math.round(run.correct/run.total*100):0;
+  if(reached>=15){ P.gems=(P.gems||0)+1; }
+  saveP();
+  sWin();
+  burst();
+
+  app.innerHTML="";
+  app.appendChild(topbar(()=>screenHome()));
+  const s=el("div","summary fade");
+  const great = acc>=80, good = acc>=50;
+  s.appendChild(el("div","bigemoji", great?"🏆": good?"💪":"📚"));
+  s.appendChild(el("h1",null, great?"Outstanding!": good?"Good run!":"Keep practicing!"));
+  s.appendChild(el("p","sub", `${run.label} • ${run.subject==="math"?"Math":"Reading"}`));
+
+  const row=el("div","statrow");
+  const a=el("div","scard a"); a.innerHTML=`<div class="v">${run.correct}</div><div class="k">Correct</div>`;
+  const b=el("div","scard b"); b.innerHTML=`<div class="v">${acc}%</div><div class="k">Accuracy</div>`;
+  const c=el("div","scard c"); c.innerHTML=`<div class="v">+${run.xp}</div><div class="k">XP earned</div>`;
+  row.appendChild(a);row.appendChild(b);row.appendChild(c);
+  s.appendChild(row);
+
+  const extra=el("p","sub center");
+  extra.innerHTML=`Best combo: <b>×${run.bestCombo}</b> &nbsp;•&nbsp; Deepest level reached: <b>${Math.floor(run.step/5)+1}</b><br>Total XP: <b>${P.xp}</b> &nbsp;•&nbsp; Day streak: <b>${P.streak} 🔥</b>`;
+  s.appendChild(extra);
+
+  const acts=el("div","actions");
+  const again=el("button","btn green","🔁 Practice again");
+  again.onclick=()=>{ sTap(); startRun(run.subject,run.grade,run.label); };
+  const change=el("button","btn ghost","Change grade");
+  change.onclick=()=>{ sTap(); screenGrade(run.subject); };
+  const home=el("button","btn ghost","🏠 Home");
+  home.onclick=()=>{ sTap(); screenHome(); };
+  acts.appendChild(again);acts.appendChild(change);acts.appendChild(home);
+  s.appendChild(acts);
+  app.appendChild(s);
+  window.scrollTo(0,0);
+}
+
+/* ---------- Confetti ---------- */
+function burst(){
+  const c=$("confetti");
+  const colors=["#0FB5A5","#FF6B5B","#F5B73C","#27C28F","#FF4D6D"];
+  for(let i=0;i<70;i++){
+    const p=el("div","cf");
+    p.style.left=Math.random()*100+"vw";
+    p.style.top=(-10-Math.random()*20)+"vh";
+    p.style.background=pick(colors);
+    p.style.opacity=1;
+    if(Math.random()<.4) p.style.borderRadius="50%";
+    const dur=2.2+Math.random()*1.6;
+    p.style.animation=`drop ${dur}s linear forwards`;
+    p.style.animationDelay=(Math.random()*.5)+"s";
+    c.appendChild(p);
+    setTimeout(()=>p.remove(), (dur+1)*1000);
+  }
+}
+function toast(msg){
+  const t=$("toast"); t.textContent=msg; t.classList.add("show");
+  setTimeout(()=>t.classList.remove("show"),1600);
+}
+
+/* ---------- boot ---------- */
+screenHome();
+</script>
+</body>
+</html>
